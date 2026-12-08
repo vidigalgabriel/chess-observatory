@@ -1,171 +1,253 @@
 # Chess Opening Observatory
 
-Análise estatística e histórica da evolução das aberturas de xadrez entre 1850 e 2026, utilizando milhões de partidas reais de torneios e competições presenciais (OTB).
+**Chess Opening Observatory** is a data analysis project focused on the historical evolution of chess openings and the playing styles of World Chess Champions.
 
-O projeto investiga como as preferências dos jogadores mudaram ao longo das décadas, comparando a popularidade das aberturas, o desempenho das peças brancas e a frequência de empates.
+The project analyzes chess games from 1850 to 2026, exploring opening popularity, player performance, and changes in opening repertoires over time.
 
-## Visão geral
+The application provides an interactive dashboard built with Streamlit and Plotly.
 
-O Chess Opening Observatory processa aproximadamente **5,5 milhões de partidas** e transforma os registros em análises estatísticas e visualizações interativas.
+## Features
 
-O projeto utiliza Python para processamento, DuckDB para consultas analíticas, Parquet para armazenamento eficiente e Streamlit para disponibilizar os resultados em um dashboard interativo.
+### 1. Historical Opening Analysis
 
-## Dashboard
+Analysis of chess openings using the Lumbra's Gigabase dataset.
 
-O dashboard permite explorar diferentes grupos de aberturas, selecionar períodos históricos e alternar entre três indicadores estatísticos:
+Available analyses include:
 
-- **Popularidade:** percentual de partidas da categoria dentro do respectivo grupo de comparação.
-- **White Score:** pontuação das brancas, considerando vitória como 1 ponto e empate como 0,5 ponto.
-- **Draw Rate:** percentual de partidas que terminaram empatadas.
+- First move popularity (1.e4, 1.d4, 1.c4, 1.Nf3, etc.).
+- Responses to 1.e4 and 1.d4.
+- Sicilian Defense variations.
+- French Defense variations.
+- Caro-Kann Defense variations.
+- Open games and closed games.
+- Evolution of opening popularity over time.
+- Results and performance statistics.
 
-## Análises disponíveis
+Available metrics:
 
-O projeto contempla os seguintes comparativos:
+- **Popularity:** percentage of games featuring a particular move or opening.
+- **White Score:** average score from White's perspective.
+- **Draw Rate:** percentage of drawn games.
 
-1. Primeiros lances: 1.e4, 1.d4, 1.c4, 1.Nf3 e outros.
-2. Respostas a 1.e4.
-3. Respostas e principais defesas contra 1.d4.
-4. Respostas a 1.c4.
-5. Respostas a 1.Nf3.
-6. Principais variantes da Defesa Siciliana.
-7. Principais variantes da Defesa Francesa.
-8. Principais variantes da Defesa Caro-Kann.
-9. Aberturas após 1.e4 e5.
-10. Principais aberturas e defesas iniciadas por 1.d4.
+### 2. World Champions Analysis
 
-As análises são apresentadas por década, permitindo observar tendências e mudanças históricas.
+A dedicated section for analyzing the opening repertoires and performance of 16 World Chess Champions, from Wilhelm Steinitz to Magnus Carlsen.
 
-## Tecnologias utilizadas
+Players included:
 
-| Tecnologia | Aplicação |
-|---|---|
-| Python | Linguagem principal |
-| python-chess | Leitura e processamento de partidas PGN |
-| DuckDB | Consultas e agregações analíticas |
-| Pandas | Manipulação de dados |
-| PyArrow / Parquet | Armazenamento dos dados processados |
-| Plotly | Visualizações interativas |
-| Streamlit | Dashboard |
-| Git / GitHub | Controle de versão |
+- Wilhelm Steinitz
+- Emanuel Lasker
+- José Raúl Capablanca
+- Alexander Alekhine
+- Max Euwe
+- Mikhail Botvinnik
+- Vasily Smyslov
+- Mikhail Tal
+- Tigran Petrosian
+- Boris Spassky
+- Bobby Fischer
+- Anatoly Karpov
+- Garry Kasparov
+- Vladimir Kramnik
+- Viswanathan Anand
+- Magnus Carlsen
 
-## Fonte de dados
+The player analysis includes:
 
-A principal fonte utilizada é a **Lumbra's Gigabase — TrustedIdentity**, contendo partidas de xadrez presenciais de diferentes períodos históricos.
+- Opening repertoire as White.
+- Opening repertoire as Black.
+- Frequency of first moves by age.
+- Responses to specific opponent openings.
+- Win Rate and Draw Rate by age.
+- Opening popularity throughout a player's career.
+- Direct comparisons between multiple champions.
 
-Os registros foram processados e convertidos para arquivos Parquet, permitindo consultas eficientes sem a necessidade de carregar toda a base original em memória.
+#### Separate analysis by color
 
-Também foi utilizada a referência de aberturas do projeto [Lichess Chess Openings](https://github.com/lichess-org/chess-openings), como apoio à identificação e classificação das linhas de abertura.
+White and Black repertoires are analyzed independently.
 
-Os arquivos PGN originais não fazem parte do repositório.
+**White:**
+- 1.e4
+- 1.d4
+- 1.Nf3
+- 1.c4
+- Other moves
 
-## Arquitetura do projeto
+**Black:**
+- Responses to 1.e4: 1...e5, 1...c5, 1...c6, 1...e6, and others.
+- Responses to 1.d4: 1...d5, 1...Nf6, 1...e6, 1...f5, 1...g6, and others.
+- Responses to 1.c4: 1...e5, 1...c5, 1...Nf6, 1...e6, 1...g6, and others.
+
+#### Age-based analysis
+
+Player statistics are organized by completed years of age.
+
+Each point in the age-based charts represents one year of a player's life, allowing the analysis of changes in opening preferences throughout their careers.
+
+#### Champion comparison
+
+Users can select multiple champions and compare one specific opening at a time.
+
+This avoids overcrowded charts and makes it easier to identify differences in opening preferences between players.
+
+Available comparison metrics:
+
+- Popularity
+- Win Rate
+- Draw Rate
+
+## Data Sources
+
+### Lumbra's Gigabase
+
+Used for the general historical opening analysis.
+
+The dataset contains approximately **5.5 million chess games** in PGN format.
+
+Games are processed into Parquet files for efficient analytical queries.
+
+### PGN Mentor
+
+Used exclusively for the individual World Champions analysis.
+
+Individual PGN collections are used to identify each champion's games, opening repertoire, results, and age at the time of each game.
+
+The processed player dataset contains approximately **37,807 identified games across 16 champions**.
+
+## Technologies
+
+- **Python** — Main programming language.
+- **python-chess** — PGN parsing and chess move processing.
+- **Pandas** — Data manipulation and analysis.
+- **DuckDB** — Analytical database queries.
+- **PyArrow / Parquet** — Columnar data storage.
+- **Plotly** — Interactive charts and visualizations.
+- **Streamlit** — Interactive web dashboard.
+- **Jupyter Notebook** — Exploratory data analysis.
+
+## Project Structure
 
 ```text
 chess-observatory/
 │
+├── dashboard/
+│   ├── app.py
+│   └── pages/
+│       └── 2_Player_Analysis.py
+│
 ├── data/
 │   ├── raw/
 │   ├── processed/
-│   └── aggregated/
+│   ├── aggregated/
+│   └── players/
+│       └── processed/
 │
 ├── notebooks/
 │
 ├── src/
 │   ├── ingestion/
 │   ├── processing/
+│   │   └── process_player_games.py
 │   ├── classification/
 │   ├── analytics/
 │   └── database/
 │
-├── dashboard/
-│   ├── app.py
-│   └── pages/
-│
 ├── tests/
 │
 ├── .gitignore
+├── requirements.txt
 └── README.md
 ```
 
-### Fluxo de processamento
+## Installation
 
-1. Leitura das partidas PGN.
-2. Extração dos metadados e movimentos.
-3. Conversão dos movimentos para notação UCI.
-4. Armazenamento dos dados processados em Parquet.
-5. Identificação das sequências de abertura.
-6. Agregação estatística por década e categoria.
-7. Geração dos dados consolidados.
-8. Exibição dos resultados no dashboard.
-
-## Como executar
-
-### 1. Clonar o repositório
+Clone the repository:
 
 ```bash
-git clone https://github.com/SEU_USUARIO/chess-observatory.git
-
+git clone https://github.com/vidigalgabriel/chess-observatory.git
 cd chess-observatory
 ```
 
-Substitua `SEU_USUARIO` pelo seu usuário do GitHub.
-
-### 2. Criar ambiente virtual
+Create a virtual environment:
 
 ```bash
 python -m venv .venv
 ```
 
-Linux:
+Activate it on Linux:
 
 ```bash
 source .venv/bin/activate
 ```
 
-### 3. Instalar dependências
+Install dependencies:
 
 ```bash
-pip install python-chess pandas duckdb pyarrow plotly streamlit jupyter tqdm
+pip install -r requirements.txt
 ```
 
-### 4. Disponibilizar os dados
+## Data Processing
 
-Os arquivos de dados originais e processados não são distribuídos pelo repositório.
+### World Champions
 
-Para reproduzir o projeto, disponibilize a base PGN original localmente e execute os scripts de ingestão e processamento correspondentes.
+Place the individual PGN files in:
 
-### 5. Executar o dashboard
+```text
+data/players/
+```
 
-Com os arquivos agregados disponíveis em `data/aggregated/`, execute:
+Process the games:
+
+```bash
+python src/processing/process_player_games.py
+```
+
+Validate the processed player data:
+
+```bash
+python src/analytics/validate_player_data.py
+```
+
+Processed Parquet files are saved in:
+
+```text
+data/players/processed/
+```
+
+### Historical Opening Dataset
+
+The historical dataset is processed separately from the individual player collections.
+
+The general pipeline includes PGN ingestion, processing, opening classification, and analytical aggregation.
+
+## Running the Dashboard
+
+Start the Streamlit application:
 
 ```bash
 streamlit run dashboard/app.py
 ```
 
-O dashboard estará disponível em:
+Open the local URL displayed in the terminal, usually:
 
 ```text
 http://localhost:8501
 ```
 
-## Considerações metodológicas
+## Methodology and Limitations
 
-- As análises são agrupadas por década.
-- Os resultados consideram vitórias das brancas, vitórias das negras e empates.
-- A popularidade é calculada em relação ao grupo de comparação correspondente.
-- As estatísticas representam as partidas presentes na base utilizada, não necessariamente toda a atividade enxadrística mundial.
-- A classificação das variantes depende das sequências de movimentos identificadas e das referências utilizadas.
-- A quantidade de partidas disponíveis varia significativamente entre os períodos históricos.
+- Opening popularity is calculated from the games available in each dataset.
+- White and Black repertoires are analyzed independently.
+- Player results are calculated from the champion's perspective.
+- Age-based statistics use the player's completed age in years.
+- Some historical PGN records contain incomplete dates. Approximate dates are marked with a precision field (`year`, `month`, or `day`).
+- Age-based analyses should be interpreted with caution when dates have only year or month precision.
+- Player collections come from different PGN sources and may contain incomplete records or differences in metadata.
+- Opening classifications depend on the available move sequences and classification reference.
+- The datasets are not necessarily representative of every competitive chess game played throughout history.
 
-Os resultados devem ser interpretados considerando a distribuição desigual de partidas entre décadas e as limitações inerentes aos registros históricos.
+## Project Goal
 
-## Objetivos do projeto
+The goal of Chess Opening Observatory is to explore how chess openings have evolved throughout history and how the repertoires of the world's strongest players have changed over their careers.
 
-O Chess Opening Observatory foi desenvolvido como projeto pessoal de análise de dados, combinando engenharia de dados, processamento de informação, estatística e visualização interativa.
-
-O objetivo é investigar a evolução histórica da teoria e das preferências de abertura no xadrez por meio de dados reais.
-
----
-
-**Chess Opening Observatory**  
-Historical Chess Opening Analysis | 1850–2026
+By combining large-scale historical game analysis with individual champion statistics, the project provides an interactive way to investigate chess opening trends and playing styles.
