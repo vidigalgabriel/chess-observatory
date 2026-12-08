@@ -22,16 +22,13 @@ REQUIRED_COLUMNS = [
 ]
 
 PERCENT_COLUMNS = ["popularity", "white_score", "draw_rate"]
-
 DEFAULT_VISIBLE_OPENINGS = 6
-
 MIN_GAMES_OPTIONS = [0, 10, 50, 100, 500, 1000, 5000, 10000]
 
 BG = "#0E1311"
 PANEL = "#151B18"
 CREAM = "#EEEED2"
 GREEN = "#769656"
-ACCENT = "#9CCB6E"
 MUTED = "#9AA59B"
 GRID = "rgba(238, 238, 210, 0.08)"
 FONT_STACK = "Instrument Sans, Arial, sans-serif"
@@ -40,143 +37,192 @@ st.set_page_config(
     page_title="Chess Opening Observatory",
     page_icon="♟",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 st.markdown(
     """
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&display=swap');
 
-    .stApp {
-        background: #0E1311;
-        font-family: 'Instrument Sans', sans-serif;
-    }
-
-    #MainMenu, footer {
-        visibility: hidden;
-    }
-
+:root {
+    color-scheme: dark;
+}
+.stApp {
+    background:
+        radial-gradient(ellipse at 50% -20%, rgba(118,150,86,.13), transparent 48%),
+        #0E1311;
+    font-family: 'Instrument Sans', sans-serif;
+}
+#MainMenu, footer {
+    visibility: hidden;
+}
+header[data-testid="stHeader"] {
+    background: rgba(14,19,17,.92);
+}
+.block-container {
+    padding-top: 3.2rem;
+    padding-bottom: 3.5rem;
+    max-width: 1600px;
+}
+.hero {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin: .5rem 0 .25rem 0;
+}
+.board-mark {
+    width: 88px;
+    height: 40px;
+    flex: none;
+    border-radius: 7px;
+    background: repeating-conic-gradient(#769656 0 25%, #EEEED2 0 50%) 0 0 / 20px 20px;
+    box-shadow: 0 0 0 1px rgba(238,238,210,.22);
+}
+.main-title {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: clamp(2rem, 4vw, 3.15rem);
+    font-weight: 700;
+    letter-spacing: -.035em;
+    line-height: 1.15;
+    color: #EEEED2;
+    margin: 0;
+}
+.subtitle {
+    color: #A7B0A8;
+    font-size: 1.02rem;
+    margin: .6rem 0 1.7rem 0;
+    max-width: 76ch;
+    line-height: 1.6;
+}
+.section-title {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.75rem;
+    font-weight: 650;
+    color: #EEEED2;
+    margin: 1.4rem 0 .2rem 0;
+}
+.section-description {
+    color: #9AA59B;
+    font-size: .96rem;
+    margin-bottom: 1.1rem;
+    max-width: 80ch;
+    line-height: 1.55;
+}
+.panel-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #EEEED2;
+    margin: .3rem 0 .2rem 0;
+}
+.panel-description {
+    color: #9AA59B;
+    font-size: .9rem;
+    margin-bottom: .9rem;
+    line-height: 1.5;
+}
+.filter-shell {
+    background: linear-gradient(135deg, rgba(28,38,31,.96), rgba(21,27,24,.96));
+    border: 1px solid rgba(238,238,210,.12);
+    border-radius: 15px;
+    padding: 1rem 1.1rem .35rem 1.1rem;
+    margin: 1.4rem 0 1.2rem 0;
+}
+.filter-heading {
+    color: #EEEED2;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.2rem;
+    margin: 0 0 .1rem 0;
+}
+.filter-caption {
+    color: #9AA59B;
+    font-size: .86rem;
+    margin-bottom: .8rem;
+}
+div[data-testid="stMetric"] {
+    background: #151B18;
+    border: 1px solid rgba(238,238,210,.10);
+    border-left: 3px solid #769656;
+    padding: 15px 17px;
+    border-radius: 11px;
+    min-height: 105px;
+}
+div[data-testid="stMetricLabel"] p {
+    font-size: .84rem;
+    color: #9AA59B;
+}
+div[data-testid="stMetricValue"] {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.55rem;
+    font-weight: 650;
+    color: #EEEED2;
+}
+button[data-baseweb="tab"] {
+    font-weight: 600;
+}
+div[data-testid="stTabs"] button[role="tab"] {
+    padding-top: .8rem;
+    padding-bottom: .8rem;
+}
+div[data-testid="stDownloadButton"] button,
+.stButton button {
+    border-radius: 9px;
+}
+div[data-testid="stDataFrame"] {
+    border: 1px solid rgba(238,238,210,.10);
+    border-radius: 10px;
+}
+hr {
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    border-color: rgba(238,238,210,.10);
+}
+.about-card {
+    background: #151B18;
+    border: 1px solid rgba(238,238,210,.10);
+    border-radius: 13px;
+    padding: 1.15rem 1.25rem;
+    height: 100%;
+}
+.about-card h3 {
+    color: #EEEED2;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.2rem;
+    margin: 0 0 .55rem 0;
+}
+.about-card p, .about-card li {
+    color: #A7B0A8;
+    line-height: 1.6;
+    font-size: .92rem;
+}
+.about-kicker {
+    color: #9CCB6E;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    font-size: .72rem;
+    font-weight: 700;
+    margin-bottom: .35rem;
+}
+@media (max-width: 700px) {
     .block-container {
-        padding-top: 2.2rem;
-        padding-bottom: 3rem;
-        max-width: 1500px;
+        padding-top: 2rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
     }
-
     .hero {
-        display: flex;
-        align-items: center;
-        gap: 18px;
-        margin-bottom: 0.4rem;
+        align-items: flex-start;
+        gap: 12px;
     }
-
     .board-mark {
-        width: 112px;
+        width: 56px;
         height: 28px;
-        flex: none;
-        border-radius: 5px;
-        background: repeating-conic-gradient(#769656 0 25%, #EEEED2 0 50%) 0 0 / 28px 28px;
-        box-shadow: 0 0 0 1px rgba(238, 238, 210, 0.25);
+        background-size: 14px 14px;
     }
-
-    .main-title {
-        font-family: 'Fraunces', Georgia, serif;
-        font-size: 2.5rem;
-        font-weight: 650;
-        letter-spacing: -0.02em;
-        line-height: 1.1;
-        color: #EEEED2;
-        margin: 0;
-    }
-
-    .subtitle {
-        color: #9AA59B;
-        font-size: 1.02rem;
-        margin: 0.5rem 0 1.8rem 0;
-        max-width: 70ch;
-    }
-
-    .section-title {
-        font-family: 'Fraunces', Georgia, serif;
-        font-size: 1.6rem;
-        font-weight: 650;
-        letter-spacing: -0.01em;
-        color: #EEEED2;
-        margin: 1.4rem 0 0.2rem 0;
-    }
-
-    .section-description {
-        color: #9AA59B;
-        font-size: 0.95rem;
-        margin-bottom: 1rem;
-        max-width: 75ch;
-    }
-
-    .panel-title {
-        font-size: 1.02rem;
-        font-weight: 600;
-        color: #EEEED2;
-        margin: 0.4rem 0 0.1rem 0;
-    }
-
-    .panel-description {
-        color: #9AA59B;
-        font-size: 0.88rem;
-        margin-bottom: 0.8rem;
-        max-width: 80ch;
-    }
-
-    div[data-testid="stMetric"] {
-        background: #151B18;
-        border: 1px solid rgba(238, 238, 210, 0.10);
-        border-left: 3px solid #769656;
-        padding: 16px 18px;
-        border-radius: 10px;
-    }
-
-    div[data-testid="stMetricLabel"] p {
-        font-size: 0.85rem;
-        color: #9AA59B;
-    }
-
-    div[data-testid="stMetricValue"] {
-        font-family: 'Fraunces', Georgia, serif;
-        font-size: 1.6rem;
-        font-weight: 650;
-        color: #EEEED2;
-    }
-
-    section[data-testid="stSidebar"] {
-        background: #111714;
-        border-right: 1px solid rgba(238, 238, 210, 0.10);
-    }
-
-    section[data-testid="stSidebar"] h2,
-    section[data-testid="stSidebar"] h3 {
-        font-family: 'Fraunces', Georgia, serif;
-        color: #EEEED2;
-        letter-spacing: -0.01em;
-    }
-
-    button[data-baseweb="tab"] {
-        font-weight: 500;
-    }
-
-    div[data-testid="stDownloadButton"] button,
-    .stButton button {
-        border-radius: 8px;
-    }
-
-    hr {
-        margin-top: 1.4rem;
-        margin-bottom: 1.4rem;
-        border-color: rgba(238, 238, 210, 0.10);
-    }
+}
 </style>
 """,
     unsafe_allow_html=True,
 )
-
 
 ANALYSIS_NAMES = {
     "01_first_move": "Primeiro lance das brancas",
@@ -268,7 +314,7 @@ def base_layout(height):
         template="plotly_dark",
         height=height,
         separators=",.",
-        margin=dict(l=10, r=10, t=30, b=10),
+        margin=dict(l=10, r=10, t=35, b=10),
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
         font=dict(family=FONT_STACK, size=13, color="#E8EAE3"),
@@ -308,21 +354,14 @@ def prepare(raw):
 
 
 if not DATA.exists():
-    st.error(
-        "Base agregada não encontrada. "
-        "Execute primeiro o gerador de análises."
-    )
+    st.error("Base agregada não encontrada. Execute primeiro o gerador de análises.")
     st.stop()
 
 raw_df = load_raw(str(DATA))
-
 missing_columns = set(REQUIRED_COLUMNS) - set(raw_df.columns)
 
 if missing_columns:
-    st.error(
-        "A base está sem as colunas: "
-        + ", ".join(sorted(missing_columns))
-    )
+    st.error("A base está sem as colunas: " + ", ".join(sorted(missing_columns)))
     st.stop()
 
 df = prepare(raw_df)
@@ -336,99 +375,91 @@ COLOR_MAP = {
     for i, category in enumerate(sorted(df["category"].unique()))
 }
 
-
 st.markdown(
     """
 <div class="hero">
     <div class="board-mark"></div>
-    <div class="main-title">Chess Opening Observatory</div>
+    <h1 class="main-title">Chess Opening Observatory</h1>
 </div>
 <div class="subtitle">
-    Veja como as aberturas de xadrez ganharam e perderam espaço ao longo das décadas,
-    e como cada uma se saiu em resultados.
+    Uma exploração histórica da teoria de aberturas: acompanhe tendências,
+    compare variantes e observe como os resultados mudaram ao longo das décadas.
 </div>
 """,
     unsafe_allow_html=True,
 )
 
-
-st.sidebar.markdown("## Filtros")
-st.sidebar.caption("Escolha o tema, o período e o que deseja comparar.")
-
 analysis_ids = sorted(df["analysis"].unique())
 
-selected_analysis = st.sidebar.selectbox(
-    "Tema de análise",
-    analysis_ids,
-    format_func=lambda x: ANALYSIS_NAMES.get(x, x.replace("_", " ").title()),
-)
-
-analysis_df = df[df["analysis"] == selected_analysis].copy()
-
-available_decades = sorted(analysis_df["decade"].unique())
-
-if not available_decades:
-    st.warning("Não há dados para este tema.")
-    st.stop()
-
-st.sidebar.divider()
-
-if len(available_decades) > 1:
-    selected_period = st.sidebar.select_slider(
-        "Período",
-        options=available_decades,
-        value=(available_decades[0], available_decades[-1]),
-        format_func=lambda x: f"{x}s",
-        key=f"period_{selected_analysis}",
+with st.container():
+    st.markdown(
+        '<div class="filter-heading">Explore as partidas</div>'
+        '<div class="filter-caption">Defina o recorte da análise e escolha o que deseja comparar.</div>',
+        unsafe_allow_html=True,
     )
-else:
-    selected_period = (available_decades[0], available_decades[0])
-    st.sidebar.caption(f"Período disponível: {available_decades[0]}s")
+    filter_col1, filter_col2 = st.columns([1.25, 1])
+    with filter_col1:
+        selected_analysis = st.selectbox(
+            "Análise",
+            analysis_ids,
+            format_func=lambda x: ANALYSIS_NAMES.get(x, x.replace("_", " ").title()),
+        )
+    analysis_df = df[df["analysis"] == selected_analysis].copy()
+    available_decades = sorted(analysis_df["decade"].unique())
 
-st.sidebar.divider()
+    if not available_decades:
+        st.warning("Não há dados para este tema.")
+        st.stop()
 
-overall_totals = (
-    analysis_df.groupby("category")["games"]
-    .sum()
-    .sort_values(ascending=False)
-)
+    with filter_col2:
+        if len(available_decades) > 1:
+            selected_period = st.select_slider(
+                "Período histórico",
+                options=available_decades,
+                value=(available_decades[0], available_decades[-1]),
+                format_func=lambda x: f"{x}s",
+                key=f"period_{selected_analysis}",
+            )
+        else:
+            selected_period = (available_decades[0], available_decades[0])
+            st.caption(f"Período disponível: {available_decades[0]}s")
 
-opening_options = list(overall_totals.index)
+    overall_totals = (
+        analysis_df.groupby("category")["games"]
+        .sum()
+        .sort_values(ascending=False)
+    )
+    opening_options = list(overall_totals.index)
 
-selected_openings = st.sidebar.multiselect(
-    "Aberturas exibidas",
-    options=opening_options,
-    default=opening_options[:DEFAULT_VISIBLE_OPENINGS],
-    key=f"openings_{selected_analysis}",
-    help="As opções estão ordenadas da mais jogada para a menos jogada.",
-    placeholder="Escolha uma ou mais aberturas",
-)
-
-st.sidebar.divider()
-
-selected_metric = st.sidebar.radio(
-    "O que comparar",
-    list(METRICS.keys()),
-    index=0,
-)
+    filter_col3, filter_col4, filter_col5 = st.columns([1.7, 1, 1])
+    with filter_col3:
+        selected_openings = st.multiselect(
+            "Variantes exibidas",
+            options=opening_options,
+            default=opening_options[:DEFAULT_VISIBLE_OPENINGS],
+            key=f"openings_{selected_analysis}",
+            help="As opções estão ordenadas da mais jogada para a menos jogada.",
+            placeholder="Escolha uma ou mais variantes",
+        )
+    with filter_col4:
+        selected_metric = st.selectbox(
+            "Métrica",
+            list(METRICS.keys()),
+            index=0,
+        )
+    with filter_col5:
+        min_games = st.selectbox(
+            "Mínimo de partidas por década",
+            options=MIN_GAMES_OPTIONS,
+            index=0,
+            format_func=fmt_min_games,
+        )
 
 metric_column = METRICS[selected_metric]["column"]
 metric_short = METRICS[selected_metric]["short"]
 
-st.sidebar.caption(METRICS[selected_metric]["description"])
-
-st.sidebar.divider()
-
-min_games = st.sidebar.select_slider(
-    "Mínimo de partidas por década",
-    options=MIN_GAMES_OPTIONS,
-    value=0,
-    format_func=fmt_min_games,
-    help="Esconde pontos baseados em poucas partidas, que costumam oscilar muito.",
-)
-
 if not selected_openings:
-    st.info("Escolha ao menos uma abertura no menu lateral para ver os gráficos.")
+    st.info("Escolha ao menos uma variante para visualizar os gráficos.")
     st.stop()
 
 period_df = analysis_df[
@@ -445,9 +476,7 @@ period_totals = (
     .sum()
     .sort_values(ascending=False)
 )
-
 ordered_categories = list(period_totals.index)
-
 decades = list(range(int(selected_period[0]), int(selected_period[1]) + 1, 10))
 decade_labels = [f"{d}s" for d in decades]
 
@@ -458,57 +487,39 @@ has_values = plot_df[metric_column].notna().any()
 total_games = int(period_df["games"].sum())
 top_opening = period_totals.index[0] if period_totals.iloc[0] > 0 else "—"
 
-col1, col2, col3, col4 = st.columns(4)
-
-with col1:
+metric_cols = st.columns(4)
+with metric_cols[0]:
     st.metric("Partidas analisadas", fmt_int(total_games))
-
-with col2:
-    st.metric("Aberturas comparadas", len(ordered_categories))
-
-with col3:
-    st.metric("Abertura mais jogada", top_opening)
-
-with col4:
-    st.metric("Período", f"{selected_period[0]}s a {selected_period[1]}s")
-
+with metric_cols[1]:
+    st.metric("Variantes comparadas", len(ordered_categories))
+with metric_cols[2]:
+    st.metric("Variante mais jogada", top_opening)
+with metric_cols[3]:
+    st.metric("Período", f"{selected_period[0]}s–{selected_period[1]}s")
 
 analysis_title = ANALYSIS_NAMES.get(selected_analysis, selected_analysis)
 analysis_description = ANALYSIS_DESCRIPTIONS.get(selected_analysis, "")
-
 section(analysis_title, analysis_description)
 
-tab_evolution, tab_heatmap, tab_results, tab_summary, tab_data = st.tabs(
-    [
-        "Evolução",
-        "Mapa de calor",
-        "Resultados",
-        "Resumo",
-        "Dados completos",
-    ]
+tab_evolution, tab_heatmap, tab_results, tab_summary, tab_data, tab_about = st.tabs(
+    ["Evolução", "Mapa de calor", "Resultados", "Resumo", "Dados completos", "Sobre o projeto"]
 )
 
 with tab_evolution:
     panel(
         f"{metric_short} por década",
-        "Cada linha é uma abertura. Passe o mouse para ver os valores e clique na legenda para ocultar ou mostrar uma abertura.",
+        "Cada linha representa uma variante. Passe o mouse sobre os pontos para consultar o valor e o volume de partidas.",
     )
-
     if not has_values:
-        st.info(
-            "Nenhuma década atinge o mínimo de partidas escolhido. "
-            "Reduza o mínimo no menu lateral."
-        )
+        st.info("Nenhuma década atinge o mínimo de partidas escolhido. Reduza o filtro de partidas.")
     else:
         fig = go.Figure()
-
         for category in ordered_categories:
             series = (
                 plot_df[plot_df["category"] == category]
                 .set_index("decade")
                 .reindex(decades)
             )
-
             fig.add_trace(
                 go.Scatter(
                     x=decade_labels,
@@ -524,18 +535,21 @@ with tab_evolution:
                     ),
                     customdata=series["games"].fillna(0).tolist(),
                     hovertemplate=(
-                        "<b>%{fullData.name}</b>: %{y:.1f}%"
-                        "  (%{customdata:,.0f} partidas)"
+                        "<b>%{fullData.name}</b><br>"
+                        "Década: %{x}<br>"
+                        f"{metric_short}: "
+                        "%{y:.1f}%<br>"
+                        "Partidas: %{customdata:,.0f}"
                         "<extra></extra>"
                     ),
                 )
             )
 
-        layout = base_layout(580)
+        layout = base_layout(590)
         layout.update(
-            hovermode="x unified",
+            hovermode="closest",
             legend=dict(
-                title=dict(text="Aberturas"),
+                title=dict(text="Variantes"),
                 orientation="v",
                 yanchor="top",
                 y=1,
@@ -584,15 +598,11 @@ with tab_evolution:
 
 with tab_heatmap:
     panel(
-        f"{metric_short}: aberturas por década",
-        "Cada quadrado é uma abertura em uma década. Quanto mais claro, maior o valor. Quadrados vazios indicam ausência de dados ou partidas abaixo do mínimo.",
+        f"{metric_short}: variantes por década",
+        "Cada célula representa uma variante em uma década. Células vazias indicam ausência de dados ou volume abaixo do mínimo selecionado.",
     )
-
     if not has_values:
-        st.info(
-            "Nenhuma década atinge o mínimo de partidas escolhido. "
-            "Reduza o mínimo no menu lateral."
-        )
+        st.info("Nenhuma década atinge o mínimo de partidas escolhido. Reduza o filtro de partidas.")
     else:
         value_grid = plot_df.pivot_table(
             index="category",
@@ -600,7 +610,6 @@ with tab_heatmap:
             values=metric_column,
             aggfunc="first",
         ).reindex(index=ordered_categories, columns=decades)
-
         games_grid = plot_df.pivot_table(
             index="category",
             columns="decade",
@@ -635,23 +644,12 @@ with tab_heatmap:
                 ),
             )
         )
-
         heat_layout = base_layout(max(340, 48 * len(ordered_categories) + 130))
         heat_layout.update(
-            xaxis=dict(
-                title="Década",
-                type="category",
-                showgrid=False,
-                side="bottom",
-            ),
-            yaxis=dict(
-                autorange="reversed",
-                showgrid=False,
-                title="",
-            ),
+            xaxis=dict(title="Década", type="category", showgrid=False, side="bottom"),
+            yaxis=dict(autorange="reversed", showgrid=False, title=""),
         )
         heat.update_layout(**heat_layout)
-
         st.plotly_chart(
             heat,
             width="stretch",
@@ -663,22 +661,19 @@ results_valid = results_valid[results_valid["games"] > 0]
 
 with tab_results:
     panel(
-        "Quem vence em cada abertura",
-        "Distribuição de vitórias das brancas, empates e vitórias das pretas em todo o período selecionado, ponderada pelo número de partidas.",
+        "Distribuição dos resultados",
+        "Participação de vitórias das brancas, empates e vitórias das pretas no período selecionado, ponderada pelo número de partidas.",
     )
-
     if results_valid.empty:
         st.info("Não há dados de resultados para os filtros escolhidos.")
     else:
         results_valid["score_weighted"] = results_valid["white_score"] * results_valid["games"]
         results_valid["draw_weighted"] = results_valid["draw_rate"] * results_valid["games"]
-
         results = results_valid.groupby("category").agg(
             games=("games", "sum"),
             score_weighted=("score_weighted", "sum"),
             draw_weighted=("draw_weighted", "sum"),
         )
-
         results["draw"] = results["draw_weighted"] / results["games"]
         results["white"] = (
             results["score_weighted"] / results["games"] - results["draw"] / 2
@@ -687,11 +682,10 @@ with tab_results:
         results = results.sort_values("games", ascending=False)
 
         results_fig = go.Figure()
-
         for key, label, color, text_color in [
-            ("white", "Brancas vencem", CREAM, "#1A1F1C"),
+            ("white", "Vitórias das brancas", CREAM, "#1A1F1C"),
             ("draw", "Empates", "#7C877F", "#F4F5EE"),
-            ("black", "Pretas vencem", GREEN, "#F4F5EE"),
+            ("black", "Vitórias das pretas", GREEN, "#F4F5EE"),
         ]:
             results_fig.add_trace(
                 go.Bar(
@@ -701,7 +695,7 @@ with tab_results:
                     orientation="h",
                     marker=dict(color=color, line=dict(width=0)),
                     text=results[key].tolist(),
-                    texttemplate="%{x:.0f}%",
+                    texttemplate="%{x:.1f}%",
                     textposition="inside",
                     insidetextanchor="middle",
                     textfont=dict(color=text_color, size=12),
@@ -715,7 +709,6 @@ with tab_results:
                     ),
                 )
             )
-
         results_layout = base_layout(max(340, 52 * len(results) + 140))
         results_layout.update(
             barmode="stack",
@@ -735,14 +728,9 @@ with tab_results:
                 zeroline=False,
                 title="Participação nos resultados",
             ),
-            yaxis=dict(
-                autorange="reversed",
-                showgrid=False,
-                title="",
-            ),
+            yaxis=dict(autorange="reversed", showgrid=False, title=""),
         )
         results_fig.update_layout(**results_layout)
-
         st.plotly_chart(
             results_fig,
             width="stretch",
@@ -751,15 +739,13 @@ with tab_results:
 
 with tab_summary:
     panel(
-        "Resumo por abertura",
-        "Números gerais de cada abertura no período e nas aberturas selecionadas.",
+        "Resumo por variante",
+        "Indicadores consolidados para o período e as variantes selecionadas.",
     )
-
     summary = period_df.groupby("category").agg(
         games=("games", "sum"),
         popularity=("popularity", "mean"),
     )
-
     if not results_valid.empty:
         weighted = results_valid.groupby("category").agg(
             games_valid=("games", "sum"),
@@ -774,7 +760,6 @@ with tab_summary:
         summary["draw_rate"] = float("nan")
 
     popularity_valid = period_df.dropna(subset=["popularity"])
-
     if not popularity_valid.empty:
         peak_index = popularity_valid.groupby("category")["popularity"].idxmax()
         peak = popularity_valid.loc[peak_index].set_index("category")["decade"]
@@ -783,10 +768,9 @@ with tab_summary:
         summary["peak"] = None
 
     summary = summary.sort_values("games", ascending=False).reset_index()
-
     summary = summary.rename(
         columns={
-            "category": "Abertura",
+            "category": "Variante",
             "games": "Partidas",
             "popularity": "Popularidade média",
             "white_score": "Score das brancas",
@@ -794,7 +778,6 @@ with tab_summary:
             "peak": "Década de maior popularidade",
         }
     )
-
     st.dataframe(
         summary,
         width="stretch",
@@ -809,10 +792,9 @@ with tab_summary:
 
 with tab_data:
     panel(
-        "Todos os dados do período",
-        "Linhas usadas para montar os gráficos, antes de aplicar o mínimo de partidas.",
+        "Base utilizada nesta visualização",
+        "Registros agregados por década e variante que alimentam os gráficos.",
     )
-
     display_df = (
         period_df[
             ["decade", "category", "games", "popularity", "white_score", "draw_rate"]
@@ -821,7 +803,7 @@ with tab_data:
         .rename(
             columns={
                 "decade": "Década",
-                "category": "Abertura",
+                "category": "Variante",
                 "games": "Partidas",
                 "popularity": "Popularidade (%)",
                 "white_score": "Score das brancas (%)",
@@ -829,7 +811,6 @@ with tab_data:
             }
         )
     )
-
     st.dataframe(
         display_df,
         width="stretch",
@@ -842,7 +823,6 @@ with tab_data:
             "Taxa de empates (%)": st.column_config.NumberColumn(format="%.2f"),
         },
     )
-
     st.download_button(
         "Baixar dados em CSV",
         data=display_df.to_csv(index=False).encode("utf-8-sig"),
@@ -850,11 +830,108 @@ with tab_data:
         mime="text/csv",
     )
 
+with tab_about:
+    section("Sobre o Chess Opening Observatory")
+    st.markdown(
+        """
+O **Chess Opening Observatory** é um projeto de análise de dados dedicado a observar
+como as aberturas de xadrez evoluíram ao longo do tempo. A proposta é transformar
+um grande conjunto histórico de partidas em indicadores e visualizações que permitam
+comparar a popularidade das linhas e seus resultados.
+
+O recorte temporal contempla partidas entre **1850 e 2026**, agrupadas por década.
+As visualizações são interativas: é possível selecionar temas, variantes, períodos
+e métricas para explorar diferentes aspectos da evolução das aberturas.
+"""
+    )
+
+    about_col1, about_col2 = st.columns(2)
+    with about_col1:
+        st.markdown(
+            """
+<div class="about-card">
+    <div class="about-kicker">Dados</div>
+    <h3>Base histórica</h3>
+    <p>O projeto utiliza a Lumbra's Gigabase TrustedIdentity, com mais de 5,5 milhões
+    de partidas presenciais (OTB). Os dados foram processados em lotes e armazenados
+    em arquivos Parquet para permitir análises eficientes.</p>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
+    with about_col2:
+        st.markdown(
+            """
+<div class="about-card">
+    <div class="about-kicker">Referência de aberturas</div>
+    <h3>Classificação</h3>
+    <p>As análises de variantes utilizam sequências de lances e referências de aberturas
+    para agrupar partidas em temas comparáveis. Algumas classificações são heurísticas
+    e podem não representar todas as transposições ou linhas possíveis.</p>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
+
+    st.markdown("### Como interpretar as métricas")
+    metric_info1, metric_info2, metric_info3 = st.columns(3)
+    with metric_info1:
+        st.markdown(
+            """
+<div class="about-card">
+    <h3>Popularidade</h3>
+    <p>Percentual de partidas de uma variante em relação ao total de partidas
+    do tema naquela década.</p>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
+    with metric_info2:
+        st.markdown(
+            """
+<div class="about-card">
+    <h3>Score das brancas</h3>
+    <p>Pontuação média das brancas: vitória vale 1 ponto, empate vale 0,5
+    e derrota vale 0. Um valor acima de 50% indica maior pontuação média das brancas.</p>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
+    with metric_info3:
+        st.markdown(
+            """
+<div class="about-card">
+    <h3>Taxa de empates</h3>
+    <p>Percentual de partidas da variante que terminaram empatadas no período analisado.</p>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
+
+    st.markdown("### Tecnologias e metodologia")
+    st.markdown(
+        """
+- **Python** para processamento e análise.
+- **python-chess** para leitura e interpretação de partidas PGN.
+- **DuckDB, Pandas e PyArrow** para consulta, transformação e armazenamento.
+- **Plotly e Streamlit** para visualizações e aplicação interativa.
+- Os indicadores são agregados por década e variante; os filtros alteram o recorte exibido,
+  sem modificar os dados originais.
+"""
+    )
+
+    st.markdown("### Limitações")
+    st.markdown(
+        """
+A base reúne partidas de diferentes épocas, níveis de força, eventos e fontes.
+A cobertura histórica não é uniforme entre décadas, e a classificação das variantes
+pode ter limitações em posições que transponham entre diferentes ordens de lances.
+Por isso, os resultados devem ser interpretados como tendências observadas no conjunto
+de dados, e não como uma representação completa de todas as partidas jogadas em cada época.
+"""
+    )
 
 st.divider()
-
 st.caption(
-    "Chess Opening Observatory  |  "
-    "Dados históricos de partidas presenciais (OTB)  |  "
-    "1850–2026"
+    "Chess Opening Observatory  |  Partidas presenciais (OTB)  |  1850–2026"
 )
