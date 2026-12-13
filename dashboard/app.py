@@ -25,16 +25,16 @@ PERCENT_COLUMNS = ["popularity", "white_score", "draw_rate"]
 DEFAULT_VISIBLE_OPENINGS = 6
 MIN_GAMES_OPTIONS = [0, 10, 50, 100, 500, 1000, 5000, 10000]
 
-INK = "#101828"
-PAPER = "#F4F6F9"
-SLATE = "#5B7A99"
-MUTED = "#5C6B7F"
-AMBER = "#F2B134"
-UP = "#1F8A5B"
-DOWN = "#C2412D"
-GRID = "rgba(16, 24, 40, 0.09)"
-AXIS_LINE = "rgba(16, 24, 40, 0.28)"
-FONT_STACK = "Figtree, Arial, sans-serif"
+INK = "#E8EDF7"
+PAPER = "#090D16"
+SLATE = "#65B5FF"
+MUTED = "#91A3BC"
+AMBER = "#F4BD61"
+UP = "#42C99A"
+DOWN = "#F07878"
+GRID = "rgba(143, 163, 190, 0.14)"
+AXIS_LINE = "rgba(143, 163, 190, 0.28)"
+FONT_STACK = "DM Sans, Arial, sans-serif""Figtree, Arial, sans-serif"
 
 PLOT_CONFIG = {
     "displaylogo": False,
@@ -43,235 +43,60 @@ PLOT_CONFIG = {
 }
 
 st.set_page_config(
-    page_title="Chess Opening Observatory",
+    page_title="Chess Opening Observatory | Analytics",
     page_icon="♟",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 st.markdown(
     """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap');
-
-:root {
-    color-scheme: light;
-}
-.stApp {
-    background: #F4F6F9;
-    color: #101828;
-    font-family: 'Figtree', sans-serif;
-}
-#MainMenu, footer {
-    visibility: hidden;
-}
-header[data-testid="stHeader"] {
-    background: transparent;
-}
-.block-container {
-    padding-top: 2.4rem;
-    padding-bottom: 3rem;
-    max-width: 1500px;
-}
-section[data-testid="stSidebar"] {
-    background: #E9EEF4;
-    border-right: 1px solid rgba(16, 24, 40, 0.10);
-}
-.side-title {
-    font-family: 'Bricolage Grotesque', Georgia, serif;
-    font-weight: 800;
-    font-size: 1.45rem;
-    letter-spacing: -0.02em;
-    color: #101828;
-    margin: 0.2rem 0 0.15rem 0;
-}
-.side-note {
-    color: #5C6B7F;
-    font-size: 0.88rem;
-    line-height: 1.5;
-    margin-bottom: 0.6rem;
-}
-.hero {
-    position: relative;
-    overflow: hidden;
-    background: #101828;
-    border-radius: 22px;
-    padding: 2rem 2.4rem 2.1rem 2.4rem;
-    margin-bottom: 1.1rem;
-}
-.hero::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 52%;
-    background: repeating-conic-gradient(rgba(255, 255, 255, 0.075) 0 25%, transparent 0 50%) 0 0 / 64px 64px;
-    -webkit-mask-image: linear-gradient(to left, #000 10%, transparent 95%);
-    mask-image: linear-gradient(to left, #000 10%, transparent 95%);
-    pointer-events: none;
-}
-.hero > * {
-    position: relative;
-    z-index: 1;
-}
-.hero-brand {
-    color: #F2B134;
-    font-weight: 600;
-    font-size: 0.95rem;
-    margin-bottom: 1.1rem;
-}
-.hero-brand span {
-    color: #8D9BB0;
-    font-weight: 500;
-    margin-left: 12px;
-}
-.hero-title {
-    font-family: 'Bricolage Grotesque', Georgia, serif;
-    font-weight: 800;
-    font-size: clamp(2rem, 4.4vw, 3.5rem);
-    letter-spacing: -0.03em;
-    line-height: 1.05;
-    color: #F5F7FA;
-    max-width: 22ch;
-}
-.hero-text {
-    color: #B9C4D4;
-    font-size: 1.05rem;
-    line-height: 1.6;
-    margin-top: 0.8rem;
-    max-width: 60ch;
-}
-.chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 1.4rem;
-}
-.chip {
-    background: rgba(255, 255, 255, 0.09);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    color: #DDE4EE;
-    border-radius: 999px;
-    padding: 6px 15px;
-    font-size: 0.9rem;
-}
-.chip b {
-    color: #F2B134;
-    font-weight: 700;
-}
-.kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-    margin: 0 0 1.8rem 0;
-}
-.kpi {
-    background: #FFFFFF;
-    border: 1px solid rgba(16, 24, 40, 0.09);
-    border-top: 4px solid var(--tone, #5B7A99);
-    border-radius: 14px;
-    padding: 15px 18px 16px 18px;
-}
-.kpi-label {
-    color: #5C6B7F;
-    font-size: 0.86rem;
-    font-weight: 600;
-}
-.kpi-value {
-    font-family: 'Bricolage Grotesque', Georgia, serif;
-    font-weight: 700;
-    font-size: 1.4rem;
-    letter-spacing: -0.015em;
-    line-height: 1.2;
-    margin: 0.35rem 0 0.3rem 0;
-    overflow-wrap: anywhere;
-}
-.kpi-detail {
-    color: #5C6B7F;
-    font-size: 0.86rem;
-    line-height: 1.45;
-}
-.panel-title {
-    font-family: 'Bricolage Grotesque', Georgia, serif;
-    font-weight: 700;
-    font-size: 1.3rem;
-    letter-spacing: -0.015em;
-    color: #101828;
-    margin: 0.6rem 0 0.15rem 0;
-}
-.panel-description {
-    color: #5C6B7F;
-    font-size: 0.93rem;
-    line-height: 1.55;
-    margin-bottom: 0.9rem;
-    max-width: 85ch;
-}
-.card {
-    background: #FFFFFF;
-    border: 1px solid rgba(16, 24, 40, 0.09);
-    border-radius: 14px;
-    padding: 1.1rem 1.25rem;
-    height: 100%;
-}
-.card h3 {
-    font-family: 'Bricolage Grotesque', Georgia, serif;
-    font-weight: 700;
-    font-size: 1.12rem;
-    margin: 0 0 0.5rem 0;
-    color: #101828;
-}
-.card p {
-    color: #4A5A70;
-    font-size: 0.93rem;
-    line-height: 1.6;
-    margin: 0;
-}
-div[data-testid="stPlotlyChart"] {
-    background: #FFFFFF;
-    border: 1px solid rgba(16, 24, 40, 0.09);
-    border-radius: 14px;
-    padding: 12px 10px 4px 10px;
-}
-div[data-testid="stDataFrame"] {
-    border: 1px solid rgba(16, 24, 40, 0.10);
-    border-radius: 12px;
-    overflow: hidden;
-}
-div[data-testid="stTabs"] button[role="tab"] {
-    font-weight: 600;
-    font-size: 0.98rem;
-    padding-top: 0.8rem;
-    padding-bottom: 0.8rem;
-}
-div[data-testid="stDownloadButton"] button,
-.stButton button {
-    border-radius: 9px;
-    font-weight: 600;
-}
-hr {
-    border-color: rgba(16, 24, 40, 0.10);
-}
-@media (max-width: 1100px) {
-    .kpi-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-@media (max-width: 640px) {
-    .block-container {
-        padding-left: 1rem;
-        padding-right: 1rem;
-        padding-top: 1.6rem;
-    }
-    .hero {
-        padding: 1.5rem 1.3rem 1.6rem 1.3rem;
-    }
-    .kpi-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root { color-scheme: dark; }
+.stApp { background:#090D16; color:#E8EDF7; font-family:'DM Sans',sans-serif; }
+#MainMenu, footer { visibility:hidden; }
+header[data-testid="stHeader"] { background:transparent; }
+.block-container { max-width:1600px; padding:2rem 2.5rem 3rem; }
+h1,h2,h3,[data-testid="stMetricValue"] { font-family:'Space Grotesk',sans-serif; }
+section[data-testid="stSidebar"] { background:#0D1422; border-right:1px solid #202B3D; }
+.hero { position:relative; overflow:hidden; background:linear-gradient(120deg,#151F33 0%,#101A2B 58%,#102B43 100%); border:1px solid #263A55; border-radius:24px; padding:2.2rem 2.5rem; margin:1.2rem 0 1.4rem; }
+.hero::after { content:"♟"; position:absolute; right:5%; top:-55px; color:rgba(87,166,255,.08); font-size:19rem; line-height:1; pointer-events:none; }
+.hero-brand { color:#67B5FF; font-size:.82rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; margin-bottom:1.1rem; }
+.hero-brand span { color:#8394AD; font-weight:500; letter-spacing:0; text-transform:none; margin-left:12px; }
+.hero-title { position:relative; z-index:1; color:#F4F7FC; font-family:'Space Grotesk',sans-serif; font-size:clamp(2rem,4vw,3.35rem); font-weight:700; letter-spacing:-.045em; line-height:1.08; max-width:24ch; }
+.hero-text { position:relative; z-index:1; color:#A9B8CC; font-size:1rem; line-height:1.65; margin-top:.85rem; max-width:66ch; }
+.chips { display:flex; flex-wrap:wrap; gap:9px; margin-top:1.5rem; }
+.chip { background:rgba(107,174,255,.09); border:1px solid rgba(107,174,255,.2); color:#C9D9ED; border-radius:999px; padding:7px 13px; font-size:.84rem; }
+.chip b { color:#72BCFF; font-weight:700; }
+.kpi-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:13px; margin:0 0 1.6rem; }
+.kpi { background:linear-gradient(145deg,#121C2C,#0F1725); border:1px solid #26344A; border-radius:17px; padding:17px 19px; min-width:0; }
+.kpi-label { color:#8FA2BC; font-size:.78rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; }
+.kpi-value { color:#F0F5FC; font-family:'Space Grotesk',sans-serif; font-size:1.35rem; font-weight:700; line-height:1.3; margin:.5rem 0 .35rem; overflow-wrap:anywhere; }
+.kpi-detail { color:#8293AA; font-size:.82rem; line-height:1.5; }
+.panel-title { color:#EDF3FC; font-family:'Space Grotesk',sans-serif; font-size:1.28rem; font-weight:700; letter-spacing:-.025em; margin:.5rem 0 .3rem; }
+.panel-description { color:#8FA0B8; font-size:.91rem; line-height:1.6; margin-bottom:1rem; max-width:90ch; }
+.card { height:100%; background:#111B2A; border:1px solid #26364D; border-radius:17px; padding:1.15rem 1.25rem; }
+.card h3 { color:#EAF2FC; font-family:'Space Grotesk',sans-serif; font-size:1.05rem; margin:0 0 .55rem; }
+.card p { color:#9AABC1; font-size:.9rem; line-height:1.65; margin:0; }
+div[data-testid="stPlotlyChart"] { background:#101927; border:1px solid #26364D; border-radius:18px; padding:10px 8px 3px; }
+div[data-testid="stDataFrame"] { border:1px solid #26364D; border-radius:14px; overflow:hidden; }
+div[data-testid="stTabs"] { margin-top:.4rem; }
+div[data-testid="stTabs"] button[role="tab"] { color:#91A3BC; font-weight:600; font-size:.92rem; padding:.85rem 1rem; }
+div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] { color:#75BDFF; border-bottom-color:#55A9F5; }
+.stButton button,div[data-testid="stDownloadButton"] button { border-radius:10px; border:1px solid #314762; background:#17263A; color:#DDEBFA; font-weight:600; }
+.stButton button:hover,div[data-testid="stDownloadButton"] button:hover { border-color:#65B5FF; color:#FFF; background:#1D3552; }
+.stSelectbox,.stMultiSelect,.stRadio,.stSlider,.stSelectSlider { color:#DCE6F4; }
+[data-baseweb="select"]>div,[data-baseweb="input"]>div { background:#111C2B; border-color:#2B3B52; }
+[data-testid="stMetric"] { background:#111B2A; border:1px solid #26364D; border-radius:14px; padding:13px 15px; }
+[data-testid="stMetricLabel"] { color:#91A3BC; }
+[data-testid="stMetricValue"] { color:#F1F6FD; }
+.stAlert { border-radius:12px; }
+hr { border-color:#26364D; }
+@media(max-width:1100px) { .block-container { padding-left:1.4rem; padding-right:1.4rem; } .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:640px) { .block-container { padding:1.2rem 1rem 2rem; } .hero { padding:1.5rem; } .hero-brand span { display:block; margin:.35rem 0 0; } .kpi-grid { grid-template-columns:1fr; } }
 </style>
-""",
+    """,
     unsafe_allow_html=True,
 )
 
@@ -410,12 +235,12 @@ def reset_filters():
 
 def base_layout(height):
     return dict(
-        template="plotly_white",
+        template="plotly_dark",
         height=height,
         separators=",.",
         margin=dict(l=10, r=10, t=30, b=10),
-        plot_bgcolor="rgba(0,0,0,0)",
-        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="#101927",
+        paper_bgcolor="#101927",
         font=dict(family=FONT_STACK, size=13, color=INK),
         hoverlabel=dict(
             bgcolor=INK,
@@ -608,7 +433,7 @@ def line_chart(plot_df, categories, decades, labels, column, short, smooth):
                 marker=dict(
                     size=8,
                     color=COLOR_MAP[category],
-                    line=dict(width=1.5, color="#FFFFFF"),
+                    line=dict(width=1.5, color="#101927"),
                 ),
                 customdata=series["games"].fillna(0).tolist(),
                 hovertemplate=(
@@ -659,7 +484,7 @@ def line_chart(plot_df, categories, decades, labels, column, short, smooth):
         fig.add_hline(
             y=50,
             line_dash="dot",
-            line_color="rgba(16,24,40,0.5)",
+            line_color="rgba(143,163,190,0.55)",
             annotation_text="Equilíbrio (50%)",
             annotation_position="top left",
             annotation_font=dict(color=MUTED, size=12),
@@ -686,7 +511,7 @@ def heatmap_chart(plot_df, categories, decades, labels, column, short):
             x=labels,
             y=categories,
             customdata=games_grid.values,
-            colorscale=[[0, "#EAF0F7"], [0.5, "#6F93BD"], [1, "#12284B"]],
+            colorscale=[[0, "#17263A"], [0.5, "#28618D"], [1, "#72BDFF"]],
             xgap=3,
             ygap=3,
             hoverongaps=False,
@@ -810,7 +635,7 @@ def ranking_chart(frame, column, short):
     )
     fig.update_layout(**layout)
     if column == "white_score":
-        fig.add_vline(x=50, line_dash="dot", line_color="rgba(16,24,40,0.5)")
+        fig.add_vline(x=50, line_dash="dot", line_color="rgba(143,163,190,0.55)")
     return fig
 
 
@@ -833,7 +658,7 @@ def bubble_chart(frame):
                 sizemin=9,
                 color=[COLOR_MAP[c] for c in data["category"]],
                 opacity=0.88,
-                line=dict(width=1.5, color="#FFFFFF"),
+                line=dict(width=1.5, color="#101927"),
             ),
             customdata=data[["category", "games"]].values.tolist(),
             hovertemplate=(
@@ -866,7 +691,7 @@ def bubble_chart(frame):
         ),
     )
     fig.update_layout(**layout)
-    fig.add_hline(y=50, line_dash="dot", line_color="rgba(16,24,40,0.5)")
+    fig.add_hline(y=50, line_dash="dot", line_color="rgba(143,163,190,0.55)")
     return fig
 
 
@@ -886,7 +711,7 @@ def results_bar_chart(results):
                 x=results[key].tolist(),
                 name=label,
                 orientation="h",
-                marker=dict(color=color, line=dict(width=1, color=INK)),
+                marker=dict(color=color, line=dict(width=1, color="#26364D")),
                 texttemplate="%{x:.1f}%",
                 textposition="inside",
                 insidetextanchor="middle",
@@ -941,7 +766,7 @@ def results_timeline_chart(frame, labels):
                 x=x_values,
                 y=values.tolist(),
                 name=label,
-                marker=dict(color=color, line=dict(width=1, color=INK)),
+                marker=dict(color=color, line=dict(width=1, color="#26364D")),
                 texttemplate="%{y:.0f}%",
                 textposition="inside",
                 insidetextanchor="middle",
@@ -1038,13 +863,15 @@ COLOR_MAP = {
 
 analysis_ids = sorted(df["analysis"].unique())
 
-st.sidebar.markdown(
-    '<div class="side-title">Painel de controle</div>'
-    '<div class="side-note">Defina o recorte e todos os gráficos se atualizam.</div>',
+st.markdown("### CONTROLES DA ANÁLISE")
+
+st.markdown(
+    '<div class="side-title">Explorar dados</div>'
+    '<div class="side-note">Configure o recorte para atualizar toda a análise.</div>',
     unsafe_allow_html=True,
 )
 
-selected_analysis = st.sidebar.selectbox(
+selected_analysis = st.selectbox(
     "Tema da análise",
     analysis_ids,
     format_func=analysis_label,
@@ -1059,7 +886,7 @@ if not available_decades:
     st.stop()
 
 if len(available_decades) > 1:
-    selected_period = st.sidebar.select_slider(
+    selected_period = st.select_slider(
         "Período histórico",
         options=available_decades,
         value=(available_decades[0], available_decades[-1]),
@@ -1068,7 +895,7 @@ if len(available_decades) > 1:
     )
 else:
     selected_period = (available_decades[0], available_decades[0])
-    st.sidebar.caption(f"Período disponível: {available_decades[0]}s")
+    st.caption(f"Período disponível: {available_decades[0]}s")
 
 overall_totals = (
     analysis_df.groupby("category")["games"].sum().sort_values(ascending=False)
@@ -1079,7 +906,7 @@ openings_key = f"openings_{selected_analysis}"
 if openings_key not in st.session_state:
     st.session_state[openings_key] = opening_options[:DEFAULT_VISIBLE_OPENINGS]
 
-selected_openings = st.sidebar.multiselect(
+selected_openings = st.multiselect(
     "Variantes comparadas",
     options=opening_options,
     key=openings_key,
@@ -1087,7 +914,7 @@ selected_openings = st.sidebar.multiselect(
     placeholder="Escolha uma ou mais variantes",
 )
 
-quick_cols = st.sidebar.columns(3)
+quick_cols = st.columns(3)
 with quick_cols[0]:
     st.button(
         "Top 5",
@@ -1114,14 +941,14 @@ with quick_cols[2]:
     )
 
 metric_names = list(METRICS.keys())
-selected_metric = st.sidebar.radio(
+selected_metric = st.radio(
     "O que comparar",
     metric_names,
     captions=[METRICS[name]["caption"] for name in metric_names],
     key="metric",
 )
 
-min_games = st.sidebar.select_slider(
+min_games = st.select_slider(
     "Mínimo de partidas por década",
     options=MIN_GAMES_OPTIONS,
     format_func=fmt_min_games,
@@ -1129,14 +956,14 @@ min_games = st.sidebar.select_slider(
     help="Esconde pontos baseados em poucas partidas, que costumam oscilar muito.",
 )
 
-st.sidebar.button(
+st.button(
     "Restaurar filtros",
     on_click=reset_filters,
     width="stretch",
     key="reset_filters",
 )
 
-st.sidebar.caption("Os valores são agregados por década e variante.")
+st.caption("Os valores são agregados por década e variante.")
 
 metric_column = METRICS[selected_metric]["column"]
 metric_short = METRICS[selected_metric]["short"]
@@ -1171,8 +998,8 @@ results_all = weighted_results(period_df)
 
 hero_html = (
     '<div class="hero">'
-    '<div class="hero-brand">♟ Chess Opening Observatory'
-    "<span>Partidas presenciais, 1850–2026</span></div>"
+    '<div class="hero-brand">CHESS OPENING OBSERVATORY'
+    "<span>Historical chess data · 1850–2026</span></div>"
     f'<div class="hero-title">{esc(analysis_label(selected_analysis))}</div>'
     f'<div class="hero-text">{esc(ANALYSIS_DESCRIPTIONS.get(selected_analysis, ""))}</div>'
     '<div class="chips">'
