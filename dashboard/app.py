@@ -8,8 +8,13 @@ import plotly.graph_objects as go
 import streamlit as st
 
 
-ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data" / "aggregated" / "all_analyses.parquet"
+ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = ROOT.parent
+DATA_CANDIDATES = [
+    ROOT / "data" / "aggregated" / "all_analyses.parquet",
+    PROJECT_ROOT / "data" / "aggregated" / "all_analyses.parquet",
+]
+DATA = next((path for path in DATA_CANDIDATES if path.is_file()), DATA_CANDIDATES[0])
 
 REQUIRED_COLUMNS = [
     "analysis",
@@ -34,7 +39,7 @@ UP = "#42C99A"
 DOWN = "#F07878"
 GRID = "rgba(143, 163, 190, 0.14)"
 AXIS_LINE = "rgba(143, 163, 190, 0.28)"
-FONT_STACK = "DM Sans, Arial, sans-serif""Figtree, Arial, sans-serif"
+FONT_STACK = "DM Sans, Arial, sans-serif"
 
 PLOT_CONFIG = {
     "displaylogo": False,
@@ -54,47 +59,61 @@ st.markdown(
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root { color-scheme: dark; }
-.stApp { background:#090D16; color:#E8EDF7; font-family:'DM Sans',sans-serif; }
+.stApp { background:#080D17; color:#EAF1FB; font-family:'DM Sans',sans-serif; }
 #MainMenu, footer { visibility:hidden; }
-header[data-testid="stHeader"] { background:transparent; }
-.block-container { max-width:1600px; padding:2rem 2.5rem 3rem; }
+header[data-testid="stHeader"] { background:rgba(8,13,23,.88); }
+.block-container { max-width:1780px; padding:1.1rem 1.7rem 2rem; }
 h1,h2,h3,[data-testid="stMetricValue"] { font-family:'Space Grotesk',sans-serif; }
-section[data-testid="stSidebar"] { background:#0D1422; border-right:1px solid #202B3D; }
-.hero { position:relative; overflow:hidden; background:linear-gradient(120deg,#151F33 0%,#101A2B 58%,#102B43 100%); border:1px solid #263A55; border-radius:24px; padding:2.2rem 2.5rem; margin:1.2rem 0 1.4rem; }
-.hero::after { content:"♟"; position:absolute; right:5%; top:-55px; color:rgba(87,166,255,.08); font-size:19rem; line-height:1; pointer-events:none; }
-.hero-brand { color:#67B5FF; font-size:.82rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; margin-bottom:1.1rem; }
-.hero-brand span { color:#8394AD; font-weight:500; letter-spacing:0; text-transform:none; margin-left:12px; }
-.hero-title { position:relative; z-index:1; color:#F4F7FC; font-family:'Space Grotesk',sans-serif; font-size:clamp(2rem,4vw,3.35rem); font-weight:700; letter-spacing:-.045em; line-height:1.08; max-width:24ch; }
-.hero-text { position:relative; z-index:1; color:#A9B8CC; font-size:1rem; line-height:1.65; margin-top:.85rem; max-width:66ch; }
-.chips { display:flex; flex-wrap:wrap; gap:9px; margin-top:1.5rem; }
-.chip { background:rgba(107,174,255,.09); border:1px solid rgba(107,174,255,.2); color:#C9D9ED; border-radius:999px; padding:7px 13px; font-size:.84rem; }
-.chip b { color:#72BCFF; font-weight:700; }
-.kpi-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:13px; margin:0 0 1.6rem; }
-.kpi { background:linear-gradient(145deg,#121C2C,#0F1725); border:1px solid #26344A; border-radius:17px; padding:17px 19px; min-width:0; }
-.kpi-label { color:#8FA2BC; font-size:.78rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; }
-.kpi-value { color:#F0F5FC; font-family:'Space Grotesk',sans-serif; font-size:1.35rem; font-weight:700; line-height:1.3; margin:.5rem 0 .35rem; overflow-wrap:anywhere; }
-.kpi-detail { color:#8293AA; font-size:.82rem; line-height:1.5; }
-.panel-title { color:#EDF3FC; font-family:'Space Grotesk',sans-serif; font-size:1.28rem; font-weight:700; letter-spacing:-.025em; margin:.5rem 0 .3rem; }
-.panel-description { color:#8FA0B8; font-size:.91rem; line-height:1.6; margin-bottom:1rem; max-width:90ch; }
-.card { height:100%; background:#111B2A; border:1px solid #26364D; border-radius:17px; padding:1.15rem 1.25rem; }
-.card h3 { color:#EAF2FC; font-family:'Space Grotesk',sans-serif; font-size:1.05rem; margin:0 0 .55rem; }
-.card p { color:#9AABC1; font-size:.9rem; line-height:1.65; margin:0; }
-div[data-testid="stPlotlyChart"] { background:#101927; border:1px solid #26364D; border-radius:18px; padding:10px 8px 3px; }
-div[data-testid="stDataFrame"] { border:1px solid #26364D; border-radius:14px; overflow:hidden; }
-div[data-testid="stTabs"] { margin-top:.4rem; }
-div[data-testid="stTabs"] button[role="tab"] { color:#91A3BC; font-weight:600; font-size:.92rem; padding:.85rem 1rem; }
-div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] { color:#75BDFF; border-bottom-color:#55A9F5; }
-.stButton button,div[data-testid="stDownloadButton"] button { border-radius:10px; border:1px solid #314762; background:#17263A; color:#DDEBFA; font-weight:600; }
-.stButton button:hover,div[data-testid="stDownloadButton"] button:hover { border-color:#65B5FF; color:#FFF; background:#1D3552; }
-.stSelectbox,.stMultiSelect,.stRadio,.stSlider,.stSelectSlider { color:#DCE6F4; }
-[data-baseweb="select"]>div,[data-baseweb="input"]>div { background:#111C2B; border-color:#2B3B52; }
-[data-testid="stMetric"] { background:#111B2A; border:1px solid #26364D; border-radius:14px; padding:13px 15px; }
-[data-testid="stMetricLabel"] { color:#91A3BC; }
+section[data-testid="stSidebar"] { background:#0D1625; border-right:1px solid #23334A; }
+.app-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:.15rem 0 .9rem; }
+.app-kicker { color:#68B8FF; font-size:.72rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
+.app-heading h1 { color:#F1F6FD; font-size:clamp(1.35rem,2.3vw,2rem); margin:.18rem 0 0; letter-spacing:-.04em; }
+.app-period { color:#8FA4C0; font-size:.8rem; white-space:nowrap; }
+.filter-shell { background:#101B2B; border:1px solid #263B55; border-radius:16px; padding:.75rem .9rem .3rem; margin-bottom:.8rem; }
+.filter-heading { color:#78C3FF; font-family:'Space Grotesk',sans-serif; font-size:.78rem; font-weight:700; letter-spacing:.12em; margin:.1rem 0 .85rem; }
+.filter-divider { border-top:1px solid #293D56; margin:.9rem 0 .65rem; }
+.filter-note { color:#8FA4BF; font-size:.72rem; line-height:1.5; margin:.75rem .1rem .25rem; }
+.filter-shell [data-testid="stWidgetLabel"] p { color:#9FB3CD; font-size:.75rem; font-weight:600; }
+.filter-shell [data-testid="stSelectbox"], .filter-shell [data-testid="stMultiSelect"], .filter-shell [data-testid="stSelectSlider"] { margin-bottom:0; }
+[data-baseweb="select"] > div, [data-baseweb="input"] > div { background:#111E30; border-color:#314762; color:#EAF1FB; }
+[data-baseweb="popover"] { background:#142238; border:1px solid #36516F; }
+[data-baseweb="menu"] { background:#142238; }
+[role="option"] { background:#142238; color:#EAF1FB; }
+[role="option"]:hover, [aria-selected="true"][role="option"] { background:#24466B !important; color:#FFFFFF !important; }
+[data-baseweb="tag"] { background:#1C4268 !important; color:#EAF5FF !important; }
+.stButton button, div[data-testid="stDownloadButton"] button { border-radius:9px; border:1px solid #314B68; background:#172A40; color:#E4F0FF; font-weight:600; min-height:2.25rem; }
+.stButton button:hover, div[data-testid="stDownloadButton"] button:hover { border-color:#78C2FF; color:#FFFFFF; background:#24486D; }
+.stButton button:focus, [data-baseweb="select"]:focus-within { outline:2px solid #65B5FF !important; outline-offset:2px; }
+div[data-testid="stVerticalBlockBorderWrapper"] { background:#101B2B; border:1px solid #263B55; border-radius:16px; padding:.55rem .7rem .25rem; }
+div[data-testid="stPlotlyChart"] { background:#0E1827; border:1px solid #263B55; border-radius:16px; padding:5px 5px 0; }
+.explain-panel { height:100%; min-height:350px; background:linear-gradient(155deg,#102943,#0D1B2D 72%); border:1px solid #245078; border-left:3px solid #65B5FF; border-radius:16px; padding:1.25rem 1.2rem; }
+.explain-label { color:#70BEFF; font-size:.7rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; margin-bottom:.8rem; }
+.explain-title { color:#EAF5FF; font-family:'Space Grotesk',sans-serif; font-size:1.2rem; font-weight:700; line-height:1.25; margin-bottom:.75rem; }
+.explain-copy { color:#B8CBE0; font-size:.9rem; line-height:1.7; }
+.explain-copy strong { color:#78C4FF; }
+.explain-stat { border-top:1px solid #294762; margin-top:1.15rem; padding-top:.8rem; color:#A8BED7; font-size:.78rem; line-height:1.7; }
+.kpi-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:.8rem 0 1rem; }
+.kpi { background:#101B2B; border:1px solid #263B55; border-radius:13px; padding:13px 15px; min-width:0; }
+.kpi-label { color:#91A8C4; font-size:.73rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+.kpi-value { color:#F0F6FF; font-family:'Space Grotesk',sans-serif; font-size:1.15rem; font-weight:700; line-height:1.3; margin:.35rem 0; overflow-wrap:anywhere; }
+.kpi-detail { color:#91A4BD; font-size:.78rem; line-height:1.45; }
+.panel-title { color:#EAF2FC; font-family:'Space Grotesk',sans-serif; font-size:1.12rem; font-weight:700; margin:.25rem 0 .25rem; }
+.panel-description { color:#91A4BD; font-size:.84rem; line-height:1.55; margin-bottom:.65rem; }
+.card { height:100%; background:#111D2D; border:1px solid #293D56; border-radius:14px; padding:1rem 1.1rem; }
+.card h3 { color:#EAF2FC; font-family:'Space Grotesk',sans-serif; font-size:1rem; margin:0 0 .5rem; }
+.card p { color:#A6B8CE; font-size:.86rem; line-height:1.6; margin:0; }
+div[data-testid="stTabs"] { margin-top:.75rem; }
+div[data-testid="stTabs"] button[role="tab"] { color:#8FA4BF; font-weight:600; font-size:.86rem; padding:.65rem .85rem; }
+div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] { color:#79C3FF; border-bottom-color:#65B5FF; }
+div[data-testid="stDataFrame"] { border:1px solid #263B55; border-radius:12px; overflow:hidden; }
+[data-testid="stMetric"] { background:#111D2D; border:1px solid #293D56; border-radius:12px; padding:10px 12px; }
+[data-testid="stMetricLabel"] { color:#91A8C4; }
 [data-testid="stMetricValue"] { color:#F1F6FD; }
+.stRadio label, .stCheckbox label { color:#DDE9F7 !important; }
 .stAlert { border-radius:12px; }
-hr { border-color:#26364D; }
-@media(max-width:1100px) { .block-container { padding-left:1.4rem; padding-right:1.4rem; } .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media(max-width:640px) { .block-container { padding:1.2rem 1rem 2rem; } .hero { padding:1.5rem; } .hero-brand span { display:block; margin:.35rem 0 0; } .kpi-grid { grid-template-columns:1fr; } }
+hr { border-color:#263B55; }
+@media(max-width:1050px) { .block-container { padding-left:1rem; padding-right:1rem; } .explain-panel { min-height:0; } .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:640px) { .block-container { padding:.8rem .7rem 1.5rem; } .app-heading { align-items:flex-start; flex-direction:column; gap:.2rem; } .kpi-grid { grid-template-columns:1fr 1fr; } }
 </style>
     """,
     unsafe_allow_html=True,
@@ -238,14 +257,14 @@ def base_layout(height):
         template="plotly_dark",
         height=height,
         separators=",.",
-        margin=dict(l=10, r=10, t=30, b=10),
+        margin=dict(l=42, r=22, t=38, b=42),
         plot_bgcolor="#101927",
         paper_bgcolor="#101927",
         font=dict(family=FONT_STACK, size=13, color=INK),
         hoverlabel=dict(
-            bgcolor=INK,
-            bordercolor=INK,
-            font=dict(family=FONT_STACK, size=13, color="#FFFFFF"),
+            bgcolor="#172A40",
+            bordercolor="#65B5FF",
+            font=dict(family=FONT_STACK, size=13, color="#F4F8FF"),
         ),
     )
 
@@ -447,7 +466,7 @@ def line_chart(plot_df, categories, decades, labels, column, short, smooth):
             )
         )
 
-    layout = base_layout(600)
+    layout = base_layout(430)
     layout.update(
         hovermode="closest",
         legend=dict(
@@ -568,7 +587,7 @@ def area_chart(frame, categories, decades, labels, min_games):
                 ),
             )
         )
-    layout = base_layout(600)
+    layout = base_layout(430)
     layout.update(
         hovermode="closest",
         legend=dict(
@@ -672,7 +691,7 @@ def bubble_chart(frame):
     )
     low = min(float(data["white_score"].min()), 50) - 4
     high = max(float(data["white_score"].max()), 50) + 4
-    layout = base_layout(460)
+    layout = base_layout(410)
     layout.update(
         showlegend=False,
         xaxis=dict(
@@ -840,7 +859,11 @@ def prepare(raw):
 
 
 if not DATA.exists():
-    st.error("Base agregada não encontrada. Execute primeiro o gerador de análises.")
+    searched = "\n".join(f"• {path}" for path in DATA_CANDIDATES)
+    st.error("Base agregada não encontrada.")
+    st.caption("Locais verificados:")
+    st.code(searched)
+    st.caption("Mantenha all_analyses.parquet em data/aggregated/ ou execute o gerador de análises.")
     st.stop()
 
 raw_df = load_raw(str(DATA))
@@ -863,498 +886,425 @@ COLOR_MAP = {
 
 analysis_ids = sorted(df["analysis"].unique())
 
-st.markdown("### CONTROLES DA ANÁLISE")
-
 st.markdown(
-    '<div class="side-title">Explorar dados</div>'
-    '<div class="side-note">Configure o recorte para atualizar toda a análise.</div>',
+    '<div class="app-heading"><div><div class="app-kicker">Chess Opening Observatory</div>'
+    '<h1>Explore a história das aberturas</h1></div><div class="app-period">BASE HISTÓRICA · 1850—2026</div></div>',
     unsafe_allow_html=True,
 )
 
-selected_analysis = st.selectbox(
-    "Tema da análise",
-    analysis_ids,
-    format_func=analysis_label,
-    key="analysis",
-)
+filter_col, analysis_col = st.columns([0.92, 2.35], gap="large")
 
-analysis_df = df[df["analysis"] == selected_analysis].copy()
-available_decades = sorted(analysis_df["decade"].unique())
-
-if not available_decades:
-    st.warning("Não há dados para este tema.")
-    st.stop()
-
-if len(available_decades) > 1:
-    selected_period = st.select_slider(
-        "Período histórico",
-        options=available_decades,
-        value=(available_decades[0], available_decades[-1]),
-        format_func=lambda x: f"{x}s",
-        key=f"period_{selected_analysis}",
-    )
-else:
-    selected_period = (available_decades[0], available_decades[0])
-    st.caption(f"Período disponível: {available_decades[0]}s")
-
-overall_totals = (
-    analysis_df.groupby("category")["games"].sum().sort_values(ascending=False)
-)
-opening_options = list(overall_totals.index)
-
-openings_key = f"openings_{selected_analysis}"
-if openings_key not in st.session_state:
-    st.session_state[openings_key] = opening_options[:DEFAULT_VISIBLE_OPENINGS]
-
-selected_openings = st.multiselect(
-    "Variantes comparadas",
-    options=opening_options,
-    key=openings_key,
-    help="As opções estão ordenadas da mais jogada para a menos jogada.",
-    placeholder="Escolha uma ou mais variantes",
-)
-
-quick_cols = st.columns(3)
-with quick_cols[0]:
-    st.button(
-        "Top 5",
-        on_click=set_openings,
-        args=(openings_key, opening_options[:5]),
-        width="stretch",
-        key="quick_top5",
-    )
-with quick_cols[1]:
-    st.button(
-        "Top 10",
-        on_click=set_openings,
-        args=(openings_key, opening_options[:10]),
-        width="stretch",
-        key="quick_top10",
-    )
-with quick_cols[2]:
-    st.button(
-        "Todas",
-        on_click=set_openings,
-        args=(openings_key, opening_options),
-        width="stretch",
-        key="quick_all",
-    )
-
-metric_names = list(METRICS.keys())
-selected_metric = st.radio(
-    "O que comparar",
-    metric_names,
-    captions=[METRICS[name]["caption"] for name in metric_names],
-    key="metric",
-)
-
-min_games = st.select_slider(
-    "Mínimo de partidas por década",
-    options=MIN_GAMES_OPTIONS,
-    format_func=fmt_min_games,
-    key="min_games",
-    help="Esconde pontos baseados em poucas partidas, que costumam oscilar muito.",
-)
-
-st.button(
-    "Restaurar filtros",
-    on_click=reset_filters,
-    width="stretch",
-    key="reset_filters",
-)
-
-st.caption("Os valores são agregados por década e variante.")
-
-metric_column = METRICS[selected_metric]["column"]
-metric_short = METRICS[selected_metric]["short"]
-metric_description = METRICS[selected_metric]["description"]
-
-if not selected_openings:
-    st.info("Escolha ao menos uma variante no painel lateral para visualizar os gráficos.")
-    st.stop()
-
-period_df = analysis_df[
-    analysis_df["decade"].between(selected_period[0], selected_period[1])
-    & analysis_df["category"].isin(selected_openings)
-].copy()
-
-if period_df.empty:
-    st.warning("Nenhum dado encontrado para os filtros escolhidos.")
-    st.stop()
-
-period_totals = (
-    period_df.groupby("category")["games"].sum().sort_values(ascending=False)
-)
-ordered_categories = list(period_totals.index)
-decades = list(range(int(selected_period[0]), int(selected_period[1]) + 1, 10))
-decade_labels = [f"{d}s" for d in decades]
-
-plot_df = period_df.copy()
-plot_df[metric_column] = plot_df[metric_column].where(plot_df["games"] >= min_games)
-has_values = plot_df[metric_column].notna().any()
-
-total_games = int(period_df["games"].sum())
-results_all = weighted_results(period_df)
-
-hero_html = (
-    '<div class="hero">'
-    '<div class="hero-brand">CHESS OPENING OBSERVATORY'
-    "<span>Historical chess data · 1850–2026</span></div>"
-    f'<div class="hero-title">{esc(analysis_label(selected_analysis))}</div>'
-    f'<div class="hero-text">{esc(ANALYSIS_DESCRIPTIONS.get(selected_analysis, ""))}</div>'
-    '<div class="chips">'
-    f'<span class="chip"><b>{fmt_int(total_games)}</b> partidas</span>'
-    f'<span class="chip"><b>{len(ordered_categories)}</b> variantes</span>'
-    f'<span class="chip"><b>{selected_period[0]}s</b> a <b>{selected_period[1]}s</b></span>'
-    f'<span class="chip">Métrica: <b>{esc(metric_short)}</b></span>'
-    "</div></div>"
-)
-
-st.markdown(hero_html, unsafe_allow_html=True)
-
-st.markdown(
-    build_insights(period_df, results_all, total_games, ordered_categories),
-    unsafe_allow_html=True,
-)
-
-tab_trends, tab_focus, tab_results, tab_summary, tab_data, tab_guide = st.tabs(
-    [
-        "Tendências",
-        "Década em foco",
-        "Resultados",
-        "Resumo",
-        "Dados",
-        "Guia",
-    ]
-)
-
-with tab_trends:
-    control_left, control_right = st.columns([2.2, 1.4])
-    with control_left:
-        chart_view = st.radio(
-            "Tipo de gráfico",
-            CHART_VIEWS,
-            horizontal=True,
-            key="chart_view",
+with filter_col:
+    with st.container(border=True):
+        st.markdown("<div class='filter-heading'>FILTROS DA ANÁLISE</div>", unsafe_allow_html=True)
+        selected_analysis = st.selectbox(
+            "Tema",
+            analysis_ids,
+            format_func=analysis_label,
+            key="analysis",
         )
-    with control_right:
-        smooth = st.checkbox(
-            "Suavizar curvas (média de 3 décadas)",
-            key="smooth",
-            disabled=chart_view != "Linhas",
-        )
+        analysis_df = df[df["analysis"] == selected_analysis].copy()
+        available_decades = sorted(analysis_df["decade"].unique())
+        if not available_decades:
+            st.warning("Não há dados para este tema.")
+            st.stop()
+        selected_metric = st.selectbox("Indicador", list(METRICS.keys()), key="metric")
 
-    if chart_view == "Participação":
-        panel(
-            "Como a fatia de cada variante mudou",
-            "Cada faixa mostra o peso da variante dentro do grupo selecionado, sempre com base na popularidade. Faixas que crescem ganharam espaço.",
-        )
-        if len(decades) < 2:
-            st.info("Selecione ao menos duas décadas para ver a evolução da participação.")
-        else:
-            st.plotly_chart(
-                area_chart(period_df, ordered_categories, decades, decade_labels, min_games),
-                width="stretch",
-                config=PLOT_CONFIG,
-            )
-    else:
-        panel(
-            f"{metric_short} por década" if chart_view == "Linhas" else f"{metric_short}: variantes e décadas",
-            metric_description
-            + (
-                " Cada linha é uma variante; passe o mouse para ver valor e volume de partidas."
-                if chart_view == "Linhas"
-                else " Quanto mais escuro o quadrado, maior o valor. Quadrados vazios indicam ausência de dados ou volume abaixo do mínimo."
-            ),
-        )
-        if not has_values:
-            st.info(
-                "Nenhuma década atinge o mínimo de partidas escolhido. "
-                "Reduza o mínimo no painel lateral."
-            )
-        elif chart_view == "Linhas":
-            st.plotly_chart(
-                line_chart(
-                    plot_df,
-                    ordered_categories,
-                    decades,
-                    decade_labels,
-                    metric_column,
-                    metric_short,
-                    smooth,
-                ),
-                width="stretch",
-                config=PLOT_CONFIG,
+        if len(available_decades) > 1:
+            selected_period = st.select_slider(
+                "Período histórico",
+                options=available_decades,
+                value=(available_decades[0], available_decades[-1]),
+                format_func=lambda x: f"{x}s",
+                key=f"period_{selected_analysis}",
             )
         else:
-            st.plotly_chart(
-                heatmap_chart(
-                    plot_df,
-                    ordered_categories,
-                    decades,
-                    decade_labels,
-                    metric_column,
-                    metric_short,
-                ),
-                width="stretch",
-                config=PLOT_CONFIG,
-            )
+            selected_period = (available_decades[0], available_decades[0])
+            st.caption(f"Período disponível: {available_decades[0]}s")
 
-with tab_focus:
-    panel(
-        "Um retrato de cada década",
-        "Escolha uma década para ver o ranking das variantes e como popularidade e desempenho se relacionam. O tamanho de cada bolha representa o número de partidas.",
-    )
-    focus_decades = sorted(int(d) for d in period_df["decade"].unique())
-    focus_key = f"focus_{selected_analysis}"
-
-    if len(focus_decades) > 1:
-        ensure_choice(focus_key, focus_decades)
-        focus_decade = st.select_slider(
-            "Década em foco",
-            options=focus_decades,
-            value=focus_decades[-1],
-            format_func=lambda x: f"{x}s",
-            key=focus_key,
+        overall_totals = analysis_df.groupby("category")["games"].sum().sort_values(ascending=False)
+        opening_options = list(overall_totals.index)
+        openings_key = f"openings_{selected_analysis}"
+        if openings_key not in st.session_state:
+            st.session_state[openings_key] = opening_options[:DEFAULT_VISIBLE_OPENINGS]
+        selected_openings = st.multiselect(
+            "Variantes",
+            options=opening_options,
+            key=openings_key,
+            help="Ordenadas da mais jogada para a menos jogada.",
+            placeholder="Selecione variantes",
         )
-    else:
-        focus_decade = focus_decades[0]
-        st.caption(f"Década disponível: {focus_decade}s")
-
-    focus_raw = period_df[period_df["decade"] == focus_decade]
-    focus_plot = plot_df[plot_df["decade"] == focus_decade]
-
-    focus_cols = st.columns(3)
-    focus_cols[0].metric("Partidas na década", fmt_int(focus_raw["games"].sum()))
-    focus_cols[1].metric("Variantes com partidas", int((focus_raw["games"] > 0).sum()))
-    focus_top = focus_raw.sort_values("games", ascending=False)
-    focus_cols[2].metric(
-        "Mais jogada na década",
-        focus_top["category"].iloc[0] if focus_top["games"].iloc[0] > 0 else "—",
-    )
-
-    left_col, right_col = st.columns(2)
-    with left_col:
+        min_games = st.selectbox(
+            "Mínimo de partidas",
+            MIN_GAMES_OPTIONS,
+            format_func=fmt_min_games,
+            key="min_games",
+        )
+        st.markdown("<div class='filter-divider'></div>", unsafe_allow_html=True)
+        st.caption("Atalhos de variantes")
+        quick_cols = st.columns(3)
+        with quick_cols[0]:
+            st.button("Top 5", on_click=set_openings, args=(openings_key, opening_options[:5]), width="stretch", key="quick_top5")
+        with quick_cols[1]:
+            st.button("Top 10", on_click=set_openings, args=(openings_key, opening_options[:10]), width="stretch", key="quick_top10")
+        with quick_cols[2]:
+            st.button("Todas", on_click=set_openings, args=(openings_key, opening_options), width="stretch", key="quick_all")
+        st.button("Limpar filtros", on_click=reset_filters, width="stretch", key="reset_filters")
         st.markdown(
-            f'<div class="panel-title">Ranking por {esc(metric_short.lower())}</div>',
+            "<div class='filter-note'>Os valores são agregados por década e variante. O mínimo de partidas oculta amostras pequenas.</div>",
             unsafe_allow_html=True,
         )
-        if focus_plot[metric_column].notna().any():
-            st.plotly_chart(
-                ranking_chart(focus_plot, metric_column, metric_short),
-                width="stretch",
-                config=PLOT_CONFIG,
-            )
-        else:
-            st.info("Nenhuma variante atinge o mínimo de partidas nesta década.")
-    with right_col:
-        st.markdown(
-            '<div class="panel-title">Popularidade e desempenho</div>',
-            unsafe_allow_html=True,
-        )
-        bubble_source = focus_raw[focus_raw["games"] >= min_games]
-        bubble_valid = bubble_source.dropna(subset=["popularity", "white_score"])
-        if bubble_valid[bubble_valid["games"] > 0].empty:
-            st.info("Não há dados suficientes para o gráfico de bolhas nesta década.")
-        else:
-            st.plotly_chart(
-                bubble_chart(bubble_source),
-                width="stretch",
-                config=PLOT_CONFIG,
-            )
 
-with tab_results:
-    panel(
-        "Quem vence em cada variante",
-        "Participação de vitórias das brancas, empates e vitórias das pretas em todo o período selecionado, ponderada pelo número de partidas.",
-    )
-    if results_all.empty:
-        st.info("Não há dados de resultados para os filtros escolhidos.")
-    else:
-        st.plotly_chart(
-            results_bar_chart(results_all),
-            width="stretch",
-            config=PLOT_CONFIG,
-        )
+with analysis_col:
 
-        panel(
-            "Resultados ao longo do tempo",
-            "Escolha uma variante para ver como a divisão entre vitórias e empates mudou a cada década.",
-        )
-        variant_key = f"variant_{selected_analysis}"
-        variant_options = [c for c in ordered_categories if c in results_all.index]
-        ensure_choice(variant_key, variant_options)
-        selected_variant = st.selectbox(
-            "Variante",
-            variant_options,
-            key=variant_key,
-        )
-        variant_df = period_df[period_df["category"] == selected_variant]
-        variant_df = variant_df.dropna(subset=["white_score", "draw_rate"])
-        variant_df = variant_df[
-            (variant_df["games"] > 0) & (variant_df["games"] >= min_games)
-        ]
-        if variant_df.empty:
-            st.info("Nenhuma década desta variante atinge o mínimo de partidas escolhido.")
-        else:
-            st.plotly_chart(
-                results_timeline_chart(variant_df, decade_labels),
-                width="stretch",
-                config=PLOT_CONFIG,
-            )
+    metric_column = METRICS[selected_metric]["column"]
+    metric_short = METRICS[selected_metric]["short"]
+    metric_description = METRICS[selected_metric]["description"]
 
-with tab_summary:
-    panel(
-        "Resumo por variante",
-        "Indicadores consolidados para o período e as variantes selecionadas. A coluna de tendência mostra a popularidade em cada década.",
+    if not selected_openings:
+        st.info("Escolha ao menos uma variante no painel lateral para visualizar os gráficos.")
+        st.stop()
+
+    period_df = analysis_df[
+        analysis_df["decade"].between(selected_period[0], selected_period[1])
+        & analysis_df["category"].isin(selected_openings)
+    ].copy()
+
+    if period_df.empty:
+        st.warning("Nenhum dado encontrado para os filtros escolhidos.")
+        st.stop()
+
+    period_totals = (
+        period_df.groupby("category")["games"].sum().sort_values(ascending=False)
     )
-    summary = build_summary(period_df, results_all, decades)
-    summary = summary.rename(
-        columns={
-            "category": "Variante",
-            "games": "Partidas",
-            "popularity": "Popularidade média",
-            "white_score": "Score das brancas",
-            "draw_rate": "Taxa de empates",
-            "peak": "Auge de popularidade",
-            "trend": "Tendência",
-        }
+    ordered_categories = list(period_totals.index)
+    decades = list(range(int(selected_period[0]), int(selected_period[1]) + 1, 10))
+    decade_labels = [f"{d}s" for d in decades]
+
+    plot_df = period_df.copy()
+    plot_df[metric_column] = plot_df[metric_column].where(plot_df["games"] >= min_games)
+    has_values = plot_df[metric_column].notna().any()
+
+    total_games = int(period_df["games"].sum())
+    results_all = weighted_results(period_df)
+
+    st.markdown(
+        f'<div class="panel-title">{esc(analysis_label(selected_analysis))}</div>'
+        f'<div class="panel-description">{esc(ANALYSIS_DESCRIPTIONS.get(selected_analysis, ""))} '
+        f'· {fmt_int(total_games)} partidas · {len(ordered_categories)} variantes no recorte</div>',
+        unsafe_allow_html=True,
     )
-    summary = summary[
+
+    tab_trends, tab_focus, tab_results, tab_summary, tab_data, tab_guide = st.tabs(
         [
-            "Variante",
-            "Partidas",
-            "Popularidade média",
-            "Tendência",
-            "Auge de popularidade",
-            "Score das brancas",
-            "Taxa de empates",
+            "Tendências",
+            "Década em foco",
+            "Resultados",
+            "Resumo",
+            "Dados",
+            "Guia",
         ]
-    ]
-    st.dataframe(
-        summary,
-        width="stretch",
-        hide_index=True,
-        column_config={
-            "Partidas": st.column_config.NumberColumn(format="%d"),
-            "Popularidade média": st.column_config.ProgressColumn(
-                format="%.1f%%", min_value=0, max_value=100
-            ),
-            "Tendência": st.column_config.LineChartColumn(y_min=0),
-            "Score das brancas": st.column_config.NumberColumn(format="%.1f%%"),
-            "Taxa de empates": st.column_config.NumberColumn(format="%.1f%%"),
-        },
     )
 
-with tab_data:
-    panel(
-        "Base utilizada nesta visualização",
-        "Registros agregados por década e variante que alimentam os gráficos, antes de aplicar o mínimo de partidas.",
-    )
-    display_df = (
-        period_df[
-            ["decade", "category", "games", "popularity", "white_score", "draw_rate"]
-        ]
-        .sort_values(["decade", "category"])
-        .rename(
+    with tab_trends:
+        chart_controls, chart_options = st.columns([1.4, 1])
+        with chart_controls:
+            chart_view = st.radio("Visualização", CHART_VIEWS, horizontal=True, key="chart_view")
+        with chart_options:
+            smooth = st.checkbox("Suavizar curvas", key="smooth", disabled=chart_view != "Linhas")
+
+        explainer = (
+            "Cada linha representa uma variante. Compare como a frequência de uso muda de década em década. "
+            "Passe o cursor sobre os pontos para consultar o valor e o volume de partidas."
+            if chart_view == "Linhas" and selected_metric == "Popularidade" else
+            metric_description
+        )
+        if chart_view == "Mapa de calor":
+            explainer = "Cada linha representa uma variante e cada coluna uma década. Tons mais claros indicam valores maiores; células vazias indicam falta de dados ou amostra abaixo do mínimo."
+        elif chart_view == "Participação":
+            explainer = "As áreas mostram como a participação relativa de cada variante muda ao longo do tempo. O total de cada década equivale a 100% entre as variantes selecionadas."
+
+        chart_col, info_col = st.columns([3.35, 1.15], gap="medium")
+        with chart_col:
+            if chart_view == "Participação":
+                if len(decades) < 2:
+                    st.info("Selecione ao menos duas décadas para ver a evolução da participação.")
+                else:
+                    st.plotly_chart(area_chart(period_df, ordered_categories, decades, decade_labels, min_games), width="stretch", config=PLOT_CONFIG)
+            elif not has_values:
+                st.info("Nenhuma década atinge o mínimo de partidas escolhido. Reduza o mínimo nos filtros acima.")
+            elif chart_view == "Linhas":
+                st.plotly_chart(line_chart(plot_df, ordered_categories, decades, decade_labels, metric_column, metric_short, smooth), width="stretch", config=PLOT_CONFIG)
+            else:
+                st.plotly_chart(heatmap_chart(plot_df, ordered_categories, decades, decade_labels, metric_column, metric_short), width="stretch", config=PLOT_CONFIG)
+        with info_col:
+            st.markdown(
+                '<div class="explain-panel">'
+                '<div class="explain-label">Leitura do gráfico</div>'
+                f'<div class="explain-title">{esc(metric_short)} ao longo do tempo</div>'
+                f'<div class="explain-copy">{esc(explainer)}</div>'
+                f'<div class="explain-stat"><strong>Período</strong><br>{selected_period[0]}s — {selected_period[1]}s'
+                f'<br><strong>Variantes</strong><br>{len(ordered_categories)} selecionadas'
+                f'<br><strong>Partidas</strong><br>{fmt_int(total_games)} no recorte</div>'
+                '</div>',
+                unsafe_allow_html=True,
+            )
+
+    with tab_focus:
+        panel(
+            "Um retrato de cada década",
+            "Escolha uma década para ver o ranking das variantes e como popularidade e desempenho se relacionam. O tamanho de cada bolha representa o número de partidas.",
+        )
+        focus_decades = sorted(int(d) for d in period_df["decade"].unique())
+        focus_key = f"focus_{selected_analysis}"
+
+        if len(focus_decades) > 1:
+            ensure_choice(focus_key, focus_decades)
+            focus_decade = st.select_slider(
+                "Década em foco",
+                options=focus_decades,
+                value=focus_decades[-1],
+                format_func=lambda x: f"{x}s",
+                key=focus_key,
+            )
+        else:
+            focus_decade = focus_decades[0]
+            st.caption(f"Década disponível: {focus_decade}s")
+
+        focus_raw = period_df[period_df["decade"] == focus_decade]
+        focus_plot = plot_df[plot_df["decade"] == focus_decade]
+
+        focus_cols = st.columns(3)
+        focus_cols[0].metric("Partidas na década", fmt_int(focus_raw["games"].sum()))
+        focus_cols[1].metric("Variantes com partidas", int((focus_raw["games"] > 0).sum()))
+        focus_top = focus_raw.sort_values("games", ascending=False)
+        focus_cols[2].metric(
+            "Mais jogada na década",
+            focus_top["category"].iloc[0] if focus_top["games"].iloc[0] > 0 else "—",
+        )
+
+        left_col, right_col = st.columns(2)
+        with left_col:
+            st.markdown(
+                f'<div class="panel-title">Ranking por {esc(metric_short.lower())}</div>',
+                unsafe_allow_html=True,
+            )
+            if focus_plot[metric_column].notna().any():
+                st.plotly_chart(
+                    ranking_chart(focus_plot, metric_column, metric_short),
+                    width="stretch",
+                    config=PLOT_CONFIG,
+                )
+            else:
+                st.info("Nenhuma variante atinge o mínimo de partidas nesta década.")
+        with right_col:
+            st.markdown(
+                '<div class="panel-title">Popularidade e desempenho</div>',
+                unsafe_allow_html=True,
+            )
+            bubble_source = focus_raw[focus_raw["games"] >= min_games]
+            bubble_valid = bubble_source.dropna(subset=["popularity", "white_score"])
+            if bubble_valid[bubble_valid["games"] > 0].empty:
+                st.info("Não há dados suficientes para o gráfico de bolhas nesta década.")
+            else:
+                st.plotly_chart(
+                    bubble_chart(bubble_source),
+                    width="stretch",
+                    config=PLOT_CONFIG,
+                )
+
+    with tab_results:
+        panel(
+            "Quem vence em cada variante",
+            "Participação de vitórias das brancas, empates e vitórias das pretas em todo o período selecionado, ponderada pelo número de partidas.",
+        )
+        if results_all.empty:
+            st.info("Não há dados de resultados para os filtros escolhidos.")
+        else:
+            st.plotly_chart(
+                results_bar_chart(results_all),
+                width="stretch",
+                config=PLOT_CONFIG,
+            )
+
+            panel(
+                "Resultados ao longo do tempo",
+                "Escolha uma variante para ver como a divisão entre vitórias e empates mudou a cada década.",
+            )
+            variant_key = f"variant_{selected_analysis}"
+            variant_options = [c for c in ordered_categories if c in results_all.index]
+            ensure_choice(variant_key, variant_options)
+            selected_variant = st.selectbox(
+                "Variante",
+                variant_options,
+                key=variant_key,
+            )
+            variant_df = period_df[period_df["category"] == selected_variant]
+            variant_df = variant_df.dropna(subset=["white_score", "draw_rate"])
+            variant_df = variant_df[
+                (variant_df["games"] > 0) & (variant_df["games"] >= min_games)
+            ]
+            if variant_df.empty:
+                st.info("Nenhuma década desta variante atinge o mínimo de partidas escolhido.")
+            else:
+                st.plotly_chart(
+                    results_timeline_chart(variant_df, decade_labels),
+                    width="stretch",
+                    config=PLOT_CONFIG,
+                )
+
+    with tab_summary:
+        panel(
+            "Resumo por variante",
+            "Indicadores consolidados para o período e as variantes selecionadas. A coluna de tendência mostra a popularidade em cada década.",
+        )
+        summary = build_summary(period_df, results_all, decades)
+        summary = summary.rename(
             columns={
-                "decade": "Década",
                 "category": "Variante",
                 "games": "Partidas",
-                "popularity": "Popularidade (%)",
-                "white_score": "Score das brancas (%)",
-                "draw_rate": "Taxa de empates (%)",
+                "popularity": "Popularidade média",
+                "white_score": "Score das brancas",
+                "draw_rate": "Taxa de empates",
+                "peak": "Auge de popularidade",
+                "trend": "Tendência",
             }
         )
-    )
-    st.dataframe(
-        display_df,
-        width="stretch",
-        hide_index=True,
-        column_config={
-            "Década": st.column_config.NumberColumn(format="%d"),
-            "Partidas": st.column_config.NumberColumn(format="%d"),
-            "Popularidade (%)": st.column_config.NumberColumn(format="%.2f"),
-            "Score das brancas (%)": st.column_config.NumberColumn(format="%.2f"),
-            "Taxa de empates (%)": st.column_config.NumberColumn(format="%.2f"),
-        },
-    )
-    st.download_button(
-        "Baixar dados em CSV",
-        data=display_df.to_csv(index=False).encode("utf-8-sig"),
-        file_name=f"{selected_analysis}.csv",
-        mime="text/csv",
-    )
-
-with tab_guide:
-    panel(
-        "Como usar esta página",
-        "Escolha um tema no painel lateral, ajuste o período e as variantes e explore as abas. Os cartões do topo resumem o que mudou no recorte atual.",
-    )
-
-    guide_cols = st.columns(3)
-    guide_cards = [
-        (
-            "Popularidade",
-            "Percentual de partidas de uma variante em relação ao total de partidas do tema naquela década.",
-        ),
-        (
-            "Score das brancas",
-            "Pontuação média das brancas: vitória vale 1 ponto, empate vale 0,5 e derrota vale 0. Acima de 50% indica maior pontuação média das brancas.",
-        ),
-        (
-            "Taxa de empates",
-            "Percentual de partidas da variante que terminaram empatadas no período analisado.",
-        ),
-    ]
-    for column, (title, text) in zip(guide_cols, guide_cards):
-        with column:
-            st.markdown(card(title, text), unsafe_allow_html=True)
-
-    st.markdown("&nbsp;", unsafe_allow_html=True)
-
-    panel(
-        "Sobre o projeto",
-        "O Chess Opening Observatory transforma um grande conjunto histórico de partidas em indicadores e visualizações que permitem comparar a popularidade das linhas e seus resultados. O recorte temporal contempla partidas entre 1850 e 2026, agrupadas por década.",
-    )
-
-    about_cols = st.columns(2)
-    with about_cols[0]:
-        st.markdown(
-            card(
-                "Base histórica",
-                "O projeto utiliza a Lumbra's Gigabase TrustedIdentity, com mais de 5,5 milhões de partidas presenciais (OTB). Os dados foram processados em lotes e armazenados em arquivos Parquet para permitir análises eficientes.",
-            ),
-            unsafe_allow_html=True,
-        )
-    with about_cols[1]:
-        st.markdown(
-            card(
-                "Classificação das variantes",
-                "As análises utilizam sequências de lances e referências de aberturas para agrupar partidas em temas comparáveis. Algumas classificações são heurísticas e podem não representar todas as transposições ou linhas possíveis.",
-            ),
-            unsafe_allow_html=True,
+        summary = summary[
+            [
+                "Variante",
+                "Partidas",
+                "Popularidade média",
+                "Tendência",
+                "Auge de popularidade",
+                "Score das brancas",
+                "Taxa de empates",
+            ]
+        ]
+        st.dataframe(
+            summary,
+            width="stretch",
+            hide_index=True,
+            column_config={
+                "Partidas": st.column_config.NumberColumn(format="%d"),
+                "Popularidade média": st.column_config.ProgressColumn(
+                    format="%.1f%%", min_value=0, max_value=100
+                ),
+                "Tendência": st.column_config.LineChartColumn(y_min=0),
+                "Score das brancas": st.column_config.NumberColumn(format="%.1f%%"),
+                "Taxa de empates": st.column_config.NumberColumn(format="%.1f%%"),
+            },
         )
 
-    st.markdown("&nbsp;", unsafe_allow_html=True)
-
-    tech_cols = st.columns(2)
-    with tech_cols[0]:
-        st.markdown(
-            card(
-                "Tecnologias",
-                "Python para processamento e análise; python-chess para leitura de partidas PGN; DuckDB, Pandas e PyArrow para consulta, transformação e armazenamento; Plotly e Streamlit para as visualizações interativas.",
-            ),
-            unsafe_allow_html=True,
+    with tab_data:
+        panel(
+            "Base utilizada nesta visualização",
+            "Registros agregados por década e variante que alimentam os gráficos, antes de aplicar o mínimo de partidas.",
         )
-    with tech_cols[1]:
-        st.markdown(
-            card(
-                "Limitações",
-                "A base reúne partidas de diferentes épocas, níveis de força, eventos e fontes, e a cobertura não é uniforme entre décadas. Interprete os resultados como tendências observadas no conjunto de dados, não como retrato completo de todas as partidas jogadas.",
-            ),
-            unsafe_allow_html=True,
+        display_df = (
+            period_df[
+                ["decade", "category", "games", "popularity", "white_score", "draw_rate"]
+            ]
+            .sort_values(["decade", "category"])
+            .rename(
+                columns={
+                    "decade": "Década",
+                    "category": "Variante",
+                    "games": "Partidas",
+                    "popularity": "Popularidade (%)",
+                    "white_score": "Score das brancas (%)",
+                    "draw_rate": "Taxa de empates (%)",
+                }
+            )
+        )
+        st.dataframe(
+            display_df,
+            width="stretch",
+            hide_index=True,
+            column_config={
+                "Década": st.column_config.NumberColumn(format="%d"),
+                "Partidas": st.column_config.NumberColumn(format="%d"),
+                "Popularidade (%)": st.column_config.NumberColumn(format="%.2f"),
+                "Score das brancas (%)": st.column_config.NumberColumn(format="%.2f"),
+                "Taxa de empates (%)": st.column_config.NumberColumn(format="%.2f"),
+            },
+        )
+        st.download_button(
+            "Baixar dados em CSV",
+            data=display_df.to_csv(index=False).encode("utf-8-sig"),
+            file_name=f"{selected_analysis}.csv",
+            mime="text/csv",
         )
 
-st.divider()
-st.caption("Chess Opening Observatory  |  Partidas presenciais (OTB)  |  1850–2026")
+    with tab_guide:
+        panel(
+            "Como usar esta página",
+            "Escolha um tema no painel lateral, ajuste o período e as variantes e explore as abas. Os cartões do topo resumem o que mudou no recorte atual.",
+        )
+
+        guide_cols = st.columns(3)
+        guide_cards = [
+            (
+                "Popularidade",
+                "Percentual de partidas de uma variante em relação ao total de partidas do tema naquela década.",
+            ),
+            (
+                "Score das brancas",
+                "Pontuação média das brancas: vitória vale 1 ponto, empate vale 0,5 e derrota vale 0. Acima de 50% indica maior pontuação média das brancas.",
+            ),
+            (
+                "Taxa de empates",
+                "Percentual de partidas da variante que terminaram empatadas no período analisado.",
+            ),
+        ]
+        for column, (title, text) in zip(guide_cols, guide_cards):
+            with column:
+                st.markdown(card(title, text), unsafe_allow_html=True)
+
+        st.markdown("&nbsp;", unsafe_allow_html=True)
+
+        panel(
+            "Sobre o projeto",
+            "O Chess Opening Observatory transforma um grande conjunto histórico de partidas em indicadores e visualizações que permitem comparar a popularidade das linhas e seus resultados. O recorte temporal contempla partidas entre 1850 e 2026, agrupadas por década.",
+        )
+
+        about_cols = st.columns(2)
+        with about_cols[0]:
+            st.markdown(
+                card(
+                    "Base histórica",
+                    "O projeto utiliza a Lumbra's Gigabase TrustedIdentity, com mais de 5,5 milhões de partidas presenciais (OTB). Os dados foram processados em lotes e armazenados em arquivos Parquet para permitir análises eficientes.",
+                ),
+                unsafe_allow_html=True,
+            )
+        with about_cols[1]:
+            st.markdown(
+                card(
+                    "Classificação das variantes",
+                    "As análises utilizam sequências de lances e referências de aberturas para agrupar partidas em temas comparáveis. Algumas classificações são heurísticas e podem não representar todas as transposições ou linhas possíveis.",
+                ),
+                unsafe_allow_html=True,
+            )
+
+        st.markdown("&nbsp;", unsafe_allow_html=True)
+
+        tech_cols = st.columns(2)
+        with tech_cols[0]:
+            st.markdown(
+                card(
+                    "Tecnologias",
+                    "Python para processamento e análise; python-chess para leitura de partidas PGN; DuckDB, Pandas e PyArrow para consulta, transformação e armazenamento; Plotly e Streamlit para as visualizações interativas.",
+                ),
+                unsafe_allow_html=True,
+            )
+        with tech_cols[1]:
+            st.markdown(
+                card(
+                    "Limitações",
+                    "A base reúne partidas de diferentes épocas, níveis de força, eventos e fontes, e a cobertura não é uniforme entre décadas. Interprete os resultados como tendências observadas no conjunto de dados, não como retrato completo de todas as partidas jogadas.",
+                ),
+                unsafe_allow_html=True,
+            )
+
+    st.divider()
+    st.caption("Chess Opening Observatory  |  Partidas presenciais (OTB)  |  1850–2026")
