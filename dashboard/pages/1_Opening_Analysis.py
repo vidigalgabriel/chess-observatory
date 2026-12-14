@@ -715,9 +715,9 @@ def bubble_chart(frame):
 
 
 RESULT_STYLES = [
-    ("white", "Vitórias das brancas", "#EEF1F6", INK),
-    ("draw", "Empates", "#9AA7B8", INK),
-    ("black", "Vitórias das pretas", INK, "#FFFFFF"),
+    ("white", "Vitórias das brancas", "#E6EEF8", "#0F1926"),
+    ("draw", "Empates", "#456385", "#F1F6FD"),
+    ("black", "Vitórias das pretas", "#182436", "#DCE7F5"),
 ]
 
 
