@@ -42,36 +42,73 @@ BLACK_CATEGORIES = {
 
 COLUMN_CANDIDATES = {
     "player": [
-        "player", "player_name", "champion",
-        "champion_name", "world_champion",
+        "player",
+        "player_name",
+        "champion",
+        "champion_name",
+        "world_champion",
     ],
     "white": ["white", "white_player"],
     "black": ["black", "black_player"],
     "color": [
-        "color", "player_color", "champion_color",
-        "side", "player_side",
+        "color",
+        "player_color",
+        "champion_color",
+        "side",
+        "player_side",
     ],
     "date": ["date", "game_date"],
     "age": ["age", "player_age"],
     "precision": ["date_precision", "precision"],
     "result": [
-        "player_result", "result_player", "champion_result",
-        "result", "game_result",
+        "player_result",
+        "result_player",
+        "champion_result",
+        "result",
+        "game_result",
     ],
     "white_first": [
-        "first_move_white", "white_first_move",
-        "white_first_move_san", "first_white_move",
+        "first_move_white",
+        "white_first_move",
+        "white_first_move_san",
+        "first_white_move",
         "white_first_san",
     ],
     "black_first": [
-        "first_move_black", "black_first_move",
-        "black_first_move_san", "first_black_move",
+        "first_move_black",
+        "black_first_move",
+        "black_first_move_san",
+        "first_black_move",
         "black_first_san",
     ],
     "moves_san": [
-        "moves_san", "san_moves", "moves_algebraic",
-        "san", "moves",
+        "moves_san",
+        "san_moves",
+        "moves_algebraic",
+        "san",
+        "moves",
     ],
+}
+
+METRICS = [
+    "Popularidade",
+    "Win Rate",
+    "Draw Rate",
+]
+
+METRIC_DESCRIPTIONS = {
+    "Popularidade": (
+        "Percentual de partidas em que o campeão utilizou "
+        "a abertura selecionada."
+    ),
+    "Win Rate": (
+        "Percentual de vitórias do campeão utilizando "
+        "a abertura selecionada."
+    ),
+    "Draw Rate": (
+        "Percentual de empates nas partidas utilizando "
+        "a abertura selecionada."
+    ),
 }
 
 
@@ -97,8 +134,18 @@ def normalize_columns(df):
     return df
 
 
+def is_missing(value):
+    if value is None:
+        return True
+
+    if isinstance(value, float) and pd.isna(value):
+        return True
+
+    return False
+
+
 def normalize_move(value):
-    if value is None or pd.isna(value):
+    if is_missing(value):
         return ""
 
     move = str(value).strip()
@@ -114,11 +161,15 @@ def normalize_move(value):
 
 
 def parse_san_moves(value):
-    if value is None or pd.isna(value):
+    if is_missing(value):
         return []
 
     if isinstance(value, (list, tuple)):
-        return [normalize_move(move) for move in value]
+        return [
+            normalize_move(move)
+            for move in value
+            if normalize_move(move)
+        ]
 
     text = str(value).strip()
 
@@ -159,10 +210,14 @@ def parse_san_moves(value):
 def normalize_color(value):
     value = str(value).strip().lower()
 
-    if value in {"white", "w", "brancas", "branca", "1"}:
+    if value in {
+        "white", "w", "brancas", "branca", "1"
+    }:
         return "white"
 
-    if value in {"black", "b", "pretas", "preta", "0"}:
+    if value in {
+        "black", "b", "pretas", "preta", "0"
+    }:
         return "black"
 
     return "unknown"
@@ -171,13 +226,19 @@ def normalize_color(value):
 def normalize_result(value, color):
     result = str(value).strip().lower()
 
-    if result in {"win", "victory", "won", "vitoria", "vitória"}:
+    if result in {
+        "win", "victory", "won", "vitoria", "vitória"
+    }:
         return "win"
 
-    if result in {"draw", "drawn", "empate", "½-½", "1/2-1/2"}:
+    if result in {
+        "draw", "drawn", "empate", "½-½", "1/2-1/2"
+    }:
         return "draw"
 
-    if result in {"loss", "lost", "defeat", "derrota"}:
+    if result in {
+        "loss", "lost", "defeat", "derrota"
+    }:
         return "loss"
 
     if result == "1-0":
@@ -199,7 +260,8 @@ def load_data():
         )
     else:
         files = [
-            file for file in DATA_DIR.glob("*.parquet")
+            file
+            for file in DATA_DIR.glob("*.parquet")
             if file.name != "all_players.parquet"
         ]
 
@@ -211,7 +273,8 @@ def load_data():
             )
 
             if find_column(
-                player_df, COLUMN_CANDIDATES["player"]
+                player_df,
+                COLUMN_CANDIDATES["player"],
             ) is None:
                 player_df["player"] = file.stem
 
@@ -220,7 +283,10 @@ def load_data():
         if not frames:
             return pd.DataFrame()
 
-        df = pd.concat(frames, ignore_index=True)
+        df = pd.concat(
+            frames,
+            ignore_index=True,
+        )
 
     columns = {
         field: find_column(df, candidates)
@@ -234,22 +300,32 @@ def load_data():
         )
 
     df["player_name"] = (
-        df[columns["player"]].astype(str).str.strip()
+        df[columns["player"]]
+        .astype(str)
+        .str.strip()
     )
 
     if columns["color"]:
         df["player_color"] = (
-            df[columns["color"]].apply(normalize_color)
+            df[columns["color"]]
+            .apply(normalize_color)
         )
     else:
         df["player_color"] = "unknown"
 
     if columns["white"] and columns["black"]:
         white_names = (
-            df[columns["white"]].fillna("").astype(str).str.strip()
+            df[columns["white"]]
+            .fillna("")
+            .astype(str)
+            .str.strip()
         )
+
         black_names = (
-            df[columns["black"]].fillna("").astype(str).str.strip()
+            df[columns["black"]]
+            .fillna("")
+            .astype(str)
+            .str.strip()
         )
 
         white_match = (
@@ -264,25 +340,36 @@ def load_data():
 
         unknown = df["player_color"] == "unknown"
 
-        df.loc[unknown & white_match, "player_color"] = "white"
-        df.loc[unknown & black_match, "player_color"] = "black"
+        df.loc[
+            unknown & white_match,
+            "player_color",
+        ] = "white"
+
+        df.loc[
+            unknown & black_match,
+            "player_color",
+        ] = "black"
 
     if columns["age"]:
         df["age"] = pd.to_numeric(
-            df[columns["age"]], errors="coerce"
+            df[columns["age"]],
+            errors="coerce",
         )
     else:
         df["age"] = pd.NA
 
-    # Cada partida pertence ao ano completo de idade do jogador.
-    # Exemplo: 25.8 anos pertence à idade 25.
     df["age_year"] = df["age"].apply(
-        lambda value: int(value) if pd.notna(value) else pd.NA
+        lambda value: (
+            int(value)
+            if pd.notna(value)
+            else pd.NA
+        )
     )
 
     if columns["date"]:
         df["date"] = pd.to_datetime(
-            df[columns["date"]], errors="coerce"
+            df[columns["date"]],
+            errors="coerce",
         )
     else:
         df["date"] = pd.NaT
@@ -301,13 +388,15 @@ def load_data():
         raw_results = df[columns["result"]]
     else:
         raw_results = pd.Series(
-            "unknown", index=df.index
+            "unknown",
+            index=df.index,
         )
 
     df["player_result"] = [
         normalize_result(result, color)
         for result, color in zip(
-            raw_results, df["player_color"]
+            raw_results,
+            df["player_color"],
         )
     ]
 
@@ -319,14 +408,16 @@ def load_data():
 
     if columns["white_first"]:
         df["white_first"] = (
-            df[columns["white_first"]].apply(normalize_move)
+            df[columns["white_first"]]
+            .apply(normalize_move)
         )
     else:
         df["white_first"] = ""
 
     if columns["black_first"]:
         df["black_first"] = (
-            df[columns["black_first"]].apply(normalize_move)
+            df[columns["black_first"]]
+            .apply(normalize_move)
         )
     else:
         df["black_first"] = ""
@@ -337,12 +428,17 @@ def load_data():
         )
 
         for index, moves in san_moves.items():
-            if moves:
-                if not df.at[index, "white_first"]:
-                    df.at[index, "white_first"] = moves[0]
+            if not moves:
+                continue
 
-                if len(moves) >= 2 and not df.at[index, "black_first"]:
-                    df.at[index, "black_first"] = moves[1]
+            if not df.at[index, "white_first"]:
+                df.at[index, "white_first"] = moves[0]
+
+            if (
+                len(moves) >= 2
+                and not df.at[index, "black_first"]
+            ):
+                df.at[index, "black_first"] = moves[1]
 
     df["white_first"] = (
         df["white_first"].replace("", "unknown")
@@ -364,22 +460,43 @@ def render_metrics(df):
     valid = df.dropna(subset=["score"])
 
     if valid.empty:
-        win_rate = draw_rate = score = 0
+        win_rate = 0
+        draw_rate = 0
+        score = 0
     else:
         win_rate = (
-            (valid["player_result"] == "win").mean() * 100
+            (valid["player_result"] == "win").mean()
+            * 100
         )
+
         draw_rate = (
-            (valid["player_result"] == "draw").mean() * 100
+            (valid["player_result"] == "draw").mean()
+            * 100
         )
+
         score = valid["score"].mean() * 100
 
-    c1, c2, c3, c4 = st.columns(4)
+    col1, col2, col3, col4 = st.columns(4)
 
-    c1.metric("Partidas", format_number(total))
-    c2.metric("Win Rate", f"{win_rate:.1f}%")
-    c3.metric("Draw Rate", f"{draw_rate:.1f}%")
-    c4.metric("Score", f"{score:.1f}%")
+    col1.metric(
+        "Partidas analisadas",
+        format_number(total),
+    )
+
+    col2.metric(
+        "Win Rate",
+        f"{win_rate:.1f}%",
+    )
+
+    col3.metric(
+        "Draw Rate",
+        f"{draw_rate:.1f}%",
+    )
+
+    col4.metric(
+        "Score",
+        f"{score:.1f}%",
+    )
 
 
 def prepare_side_data(df, side, context=None):
@@ -419,9 +536,16 @@ def prepare_side_data(df, side, context=None):
     return result
 
 
-def calculate_age_metrics(df, side, metric, context=None):
+def calculate_age_metrics(
+    df,
+    side,
+    metric,
+    context=None,
+):
     categorized = prepare_side_data(
-        df, side, context
+        df,
+        side,
+        context,
     )
 
     categorized = categorized.dropna(
@@ -436,7 +560,9 @@ def calculate_age_metrics(df, side, metric, context=None):
     )
 
     grouped = (
-        categorized.groupby(["age_year", "category"])
+        categorized.groupby(
+            ["age_year", "category"]
+        )
         .agg(
             games=("category", "size"),
             wins=(
@@ -486,9 +612,18 @@ def calculate_age_metrics(df, side, metric, context=None):
     return grouped
 
 
-def render_age_chart(df, side, metric, context=None):
+def render_age_chart(
+    df,
+    side,
+    metric,
+    context=None,
+    selected_categories=None,
+):
     grouped = calculate_age_metrics(
-        df, side, metric, context
+        df,
+        side,
+        metric,
+        context,
     )
 
     if grouped.empty:
@@ -498,19 +633,30 @@ def render_age_chart(df, side, metric, context=None):
         )
         return
 
-    grouped = grouped.dropna(subset=["value"])
+    if selected_categories:
+        grouped = grouped[
+            grouped["category"].isin(selected_categories)
+        ].copy()
+
+    grouped = grouped.dropna(
+        subset=["value"]
+    )
 
     if grouped.empty:
-        st.warning("Não existem resultados válidos para esta métrica.")
+        st.warning(
+            "Não existem resultados válidos para essa seleção."
+        )
         return
 
     if side == "white":
         category_order = (
-            list(WHITE_CATEGORIES.values()) + ["Outros"]
+            list(WHITE_CATEGORIES.values())
+            + ["Outros"]
         )
     else:
         category_order = (
-            list(BLACK_CATEGORIES[context].values()) + ["Outros"]
+            list(BLACK_CATEGORIES[context].values())
+            + ["Outros"]
         )
 
     fig = px.line(
@@ -522,9 +668,12 @@ def render_age_chart(df, side, metric, context=None):
         category_orders={
             "category": category_order
         },
-        custom_data=["games"],
+        custom_data=[
+            "games",
+            "total_games",
+        ],
         labels={
-            "age_year": "Idade do campeão",
+            "age_year": "Idade",
             "value": f"{metric} (%)",
             "category": "Abertura",
         },
@@ -533,20 +682,27 @@ def render_age_chart(df, side, metric, context=None):
     fig.update_traces(
         hovertemplate=(
             "Idade: %{x} anos<br>"
-            "Categoria: %{fullData.name}<br>"
+            "Abertura: %{fullData.name}<br>"
             f"{metric}: %{{y:.1f}}%<br>"
-            "Partidas: %{customdata[0]}"
+            "Partidas na abertura: %{customdata[0]}<br>"
+            "Partidas no período: %{customdata[1]}"
             "<extra></extra>"
         )
     )
 
     fig.update_layout(
         template="plotly_dark",
-        height=520,
+        height=500,
         hovermode="x unified",
-        xaxis_title="Idade do campeão (anos)",
+        xaxis_title="Idade do campeão",
         yaxis_title=f"{metric} (%)",
         legend_title="Abertura",
+        margin=dict(
+            l=20,
+            r=20,
+            t=35,
+            b=20,
+        ),
     )
 
     fig.update_xaxes(
@@ -554,7 +710,9 @@ def render_age_chart(df, side, metric, context=None):
         tickformat="d",
     )
 
-    fig.update_yaxes(range=[0, 100])
+    fig.update_yaxes(
+        range=[0, 100]
+    )
 
     st.plotly_chart(
         fig,
@@ -562,47 +720,55 @@ def render_age_chart(df, side, metric, context=None):
     )
 
     st.caption(
-        "Cada ponto representa um ano de vida completo. "
-        "A quantidade de partidas aparece ao passar o cursor."
+        "Cada ponto representa um ano completo de idade. "
+        "Passe o cursor sobre os pontos para consultar "
+        "a quantidade de partidas."
     )
 
 
-def render_white_analysis(df, metric):
-    st.subheader("Repertório de brancas")
-
-    st.caption(
-        "Somente partidas em que o campeão jogou de brancas."
+def render_distribution(
+    df,
+    side,
+    context=None,
+):
+    categorized = prepare_side_data(
+        df,
+        side,
+        context,
     )
 
-    white_df = prepare_side_data(
-        df, "white"
-    )
-
-    if white_df.empty:
+    if categorized.empty:
         st.warning(
-            "Não foram encontradas partidas com o campeão de brancas."
+            "Não foram encontradas partidas para essa análise."
         )
         return
 
-    categories = (
-        list(WHITE_CATEGORIES.values()) + ["Outros"]
-    )
+    if side == "white":
+        categories = (
+            list(WHITE_CATEGORIES.values())
+            + ["Outros"]
+        )
+    else:
+        categories = (
+            list(BLACK_CATEGORIES[context].values())
+            + ["Outros"]
+        )
 
     counts = (
-        white_df["category"]
+        categorized["category"]
         .value_counts()
         .reindex(categories, fill_value=0)
         .rename_axis("Categoria")
         .reset_index(name="Partidas")
     )
 
-    counts["Popularidade"] = (
-        counts["Partidas"]
-        / counts["Partidas"].sum()
-        * 100
-    )
+    total = counts["Partidas"].sum()
 
-    st.markdown("**Distribuição geral das primeiras jogadas**")
+    counts["Popularidade"] = (
+        counts["Partidas"] / total * 100
+        if total
+        else 0
+    )
 
     fig = px.bar(
         counts,
@@ -616,14 +782,24 @@ def render_white_analysis(df, metric):
             "Categoria": categories
         },
         labels={
-            "Popularidade": "Popularidade (%)"
+            "Popularidade": "Popularidade (%)",
         },
     )
 
     fig.update_layout(
         template="plotly_dark",
-        height=350,
+        height=320,
         showlegend=False,
+        margin=dict(
+            l=20,
+            r=20,
+            t=25,
+            b=20,
+        ),
+    )
+
+    fig.update_traces(
+        textposition="outside"
     )
 
     st.plotly_chart(
@@ -631,14 +807,44 @@ def render_white_analysis(df, metric):
         use_container_width=True,
     )
 
+
+def render_white_analysis(df, metric):
+    st.subheader("Repertório de brancas")
+
+    st.caption(
+        "Análise exclusiva das partidas em que o campeão "
+        "jogou com as peças brancas."
+    )
+
+    total_white = len(
+        df[df["player_color"] == "white"]
+    )
+
+    st.metric(
+        "Partidas de brancas",
+        format_number(total_white),
+    )
+
+    st.markdown("#### Distribuição das primeiras jogadas")
+
+    render_distribution(
+        df,
+        "white",
+    )
+
     st.divider()
 
-    st.markdown(
-        f"**Evolução por idade — {metric}**"
+    st.markdown("#### Evolução do repertório por idade")
+
+    st.caption(
+        f"Métrica selecionada: **{metric}**. "
+        f"{METRIC_DESCRIPTIONS[metric]}"
     )
 
     render_age_chart(
-        df, "white", metric
+        df,
+        "white",
+        metric,
     )
 
 
@@ -646,15 +852,26 @@ def render_black_analysis(df, metric):
     st.subheader("Repertório de pretas")
 
     st.caption(
-        "Somente partidas em que o campeão jogou de pretas. "
-        "Cada resposta é analisada separadamente conforme "
-        "a primeira jogada do adversário."
+        "Análise exclusiva das partidas em que o campeão "
+        "jogou com as peças pretas."
     )
 
-    context_label = st.selectbox(
-        "Primeira jogada do adversário",
+    total_black = len(
+        df[df["player_color"] == "black"]
+    )
+
+    st.metric(
+        "Partidas de pretas",
+        format_number(total_black),
+    )
+
+    st.markdown("#### Escolha a abertura do adversário")
+
+    context_label = st.radio(
+        "O que o adversário jogou?",
         options=["1.e4", "1.d4", "1.c4"],
-        key="black_context",
+        horizontal=True,
+        key="individual_black_context",
     )
 
     context = {
@@ -664,108 +881,234 @@ def render_black_analysis(df, metric):
     }[context_label]
 
     black_df = prepare_side_data(
-        df, "black", context
-    )
-
-    categories = (
-        list(BLACK_CATEGORIES[context].values())
-        + ["Outros"]
+        df,
+        "black",
+        context,
     )
 
     if black_df.empty:
         st.warning(
-            f"Não foram encontradas partidas contra {context_label}."
+            f"Não foram encontradas partidas de pretas "
+            f"contra {context_label}."
         )
         return
 
-    counts = (
-        black_df["category"]
-        .value_counts()
-        .reindex(categories, fill_value=0)
-        .rename_axis("Categoria")
-        .reset_index(name="Partidas")
-    )
-
-    counts["Popularidade"] = (
-        counts["Partidas"]
-        / counts["Partidas"].sum()
-        * 100
-    )
-
     st.markdown(
-        f"**Distribuição das respostas contra {context_label}**"
+        f"#### Respostas contra {context_label}"
     )
 
-    fig = px.bar(
-        counts,
-        x="Categoria",
-        y="Popularidade",
-        text=counts["Popularidade"].map(
-            lambda value: f"{value:.1f}%"
-        ),
-        hover_data=["Partidas"],
-        category_orders={
-            "Categoria": categories
-        },
-        labels={
-            "Popularidade": "Popularidade (%)"
-        },
-    )
-
-    fig.update_layout(
-        template="plotly_dark",
-        height=350,
-        showlegend=False,
-    )
-
-    st.plotly_chart(
-        fig,
-        use_container_width=True,
+    render_distribution(
+        df,
+        "black",
+        context,
     )
 
     st.divider()
 
     st.markdown(
-        f"**Evolução por idade — {metric}**"
+        f"#### Evolução das respostas contra {context_label}"
+    )
+
+    st.caption(
+        f"Métrica selecionada: **{metric}**. "
+        f"{METRIC_DESCRIPTIONS[metric]}"
     )
 
     render_age_chart(
-        df, "black", metric, context
+        df,
+        "black",
+        metric,
+        context,
     )
 
 
-def render_comparison(df, metric):
+def render_individual_analysis(
+    df,
+    players,
+    metric,
+    age_range,
+    selected_precisions,
+):
+    st.subheader("Análise individual")
+
+    col1, col2 = st.columns(
+        [2, 1],
+        vertical_alignment="center",
+    )
+
+    with col1:
+        selected_player = st.selectbox(
+            "Escolha o campeão",
+            options=players,
+            index=(
+                players.index("Carlsen")
+                if "Carlsen" in players
+                else 0
+            ),
+            key="individual_player",
+        )
+
+    with col2:
+        st.metric(
+            "Campeões disponíveis",
+            len(players),
+        )
+
+    player_df = df[
+        df["player_name"].str.casefold()
+        == selected_player.casefold()
+    ].copy()
+
+    if age_range:
+        player_df = player_df[
+            player_df["age_year"].between(
+                age_range[0],
+                age_range[1],
+            )
+        ]
+
+    if selected_precisions:
+        player_df = player_df[
+            player_df["date_precision"].isin(
+                selected_precisions
+            )
+        ]
+
+    st.divider()
+
+    st.markdown(f"## {selected_player}")
+
+    render_metrics(player_df)
+
+    st.divider()
+
+    white_tab, black_tab, data_tab = st.tabs([
+        "♔ De brancas",
+        "♚ De pretas",
+        "Dados",
+    ])
+
+    with white_tab:
+        render_white_analysis(
+            player_df,
+            metric,
+        )
+
+    with black_tab:
+        render_black_analysis(
+            player_df,
+            metric,
+        )
+
+    with data_tab:
+        st.subheader("Dados das partidas")
+
+        st.caption(
+            "Partidas do campeão após aplicação dos filtros."
+        )
+
+        precision_counts = (
+            player_df["date_precision"]
+            .value_counts()
+            .rename_axis("Precisão")
+            .reset_index(name="Partidas")
+        )
+
+        result_counts = (
+            player_df["player_result"]
+            .value_counts()
+            .rename_axis("Resultado")
+            .reset_index(name="Partidas")
+        )
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.markdown("**Precisão das datas**")
+            st.dataframe(
+                precision_counts,
+                use_container_width=True,
+                hide_index=True,
+            )
+
+        with col2:
+            st.markdown("**Resultados**")
+            st.dataframe(
+                result_counts,
+                use_container_width=True,
+                hide_index=True,
+            )
+
+        st.markdown("**Tabela completa**")
+
+        st.dataframe(
+            player_df,
+            use_container_width=True,
+            hide_index=True,
+        )
+
+        csv = player_df.to_csv(
+            index=False
+        ).encode("utf-8")
+
+        st.download_button(
+            "Exportar partidas em CSV",
+            data=csv,
+            file_name=(
+                f"{selected_player.lower()}_analysis.csv"
+            ),
+            mime="text/csv",
+        )
+
+
+def render_comparison_analysis(
+    df,
+    players,
+    metric,
+    age_range,
+    selected_precisions,
+):
     st.subheader("Comparação entre campeões")
 
     st.caption(
-        "Selecione uma abertura específica para comparar "
-        "o comportamento dos campeões ao longo da idade."
+        "Compare o repertório de diferentes campeões "
+        "na mesma abertura e ao longo da idade."
     )
 
-    players = sorted(
-        df["player_name"].dropna().unique()
-    )
+    st.markdown("#### 1. Escolha os campeões")
 
     default_players = [
         player
-        for player in ["Carlsen", "Kasparov", "Karpov"]
+        for player in [
+            "Carlsen",
+            "Kasparov",
+            "Karpov",
+        ]
         if player in players
     ]
 
     selected_players = st.multiselect(
-        "Campeões",
+        "Campeões que deseja comparar",
         options=players,
         default=default_players,
         key="comparison_players",
+        placeholder="Selecione um ou mais campeões",
     )
 
     if not selected_players:
-        st.info("Selecione pelo menos um campeão.")
+        st.info(
+            "Selecione pelo menos um campeão para começar."
+        )
         return
 
+    st.markdown("#### 2. Escolha o lado do tabuleiro")
+
     side_label = st.radio(
-        "Cor analisada",
-        options=["Brancas", "Pretas"],
+        "Qual repertório deseja comparar?",
+        options=[
+            "Brancas",
+            "Pretas",
+        ],
         horizontal=True,
         key="comparison_side",
     )
@@ -777,18 +1120,31 @@ def render_comparison(df, metric):
     )
 
     context = None
+    context_label = None
 
     if side == "white":
-        selected_category = st.selectbox(
-            "Primeira jogada do campeão",
-            options=list(WHITE_CATEGORIES.values()),
+        st.markdown("#### 3. Escolha a primeira jogada")
+
+        selected_category = st.radio(
+            "Abertura de brancas",
+            options=list(
+                WHITE_CATEGORIES.values()
+            ),
+            horizontal=True,
             key="comparison_white_category",
         )
 
     else:
-        context_label = st.selectbox(
+        st.markdown("#### 3. Escolha a abertura do adversário")
+
+        context_label = st.radio(
             "Primeira jogada do adversário",
-            options=["1.e4", "1.d4", "1.c4"],
+            options=[
+                "1.e4",
+                "1.d4",
+                "1.c4",
+            ],
+            horizontal=True,
             key="comparison_black_context",
         )
 
@@ -798,26 +1154,38 @@ def render_comparison(df, metric):
             "1.c4": "c4",
         }[context_label]
 
-        selected_category = st.selectbox(
-            "Resposta do campeão",
+        st.markdown("#### 4. Escolha a resposta")
+
+        selected_category = st.radio(
+            "Resposta de pretas",
             options=list(
                 BLACK_CATEGORIES[context].values()
             ),
+            horizontal=True,
             key="comparison_black_category",
         )
 
-    st.markdown(
-        f"### Comparação: {selected_category}"
-    )
+    st.divider()
 
-    if side == "black":
-        st.caption(
-            f"Respostas de pretas contra {context_label}."
+    st.markdown("#### Resultado da comparação")
+
+    if side == "white":
+        description = (
+            f"Comparação da frequência de **{selected_category}** "
+            "entre os campeões selecionados."
         )
     else:
-        st.caption(
-            "Primeiras jogadas dos campeões de brancas."
+        description = (
+            f"Comparação da resposta **{selected_category}** "
+            f"contra **{context_label}**."
         )
+
+    st.markdown(description)
+
+    st.caption(
+        f"Métrica: **{metric}**. "
+        f"{METRIC_DESCRIPTIONS[metric]}"
+    )
 
     frames = []
 
@@ -826,6 +1194,21 @@ def render_comparison(df, metric):
             df["player_name"].str.casefold()
             == player.casefold()
         ].copy()
+
+        if age_range:
+            player_df = player_df[
+                player_df["age_year"].between(
+                    age_range[0],
+                    age_range[1],
+                )
+            ]
+
+        if selected_precisions:
+            player_df = player_df[
+                player_df["date_precision"].isin(
+                    selected_precisions
+                )
+            ]
 
         grouped = calculate_age_metrics(
             player_df,
@@ -845,11 +1228,12 @@ def render_comparison(df, metric):
             continue
 
         selected_data["player"] = player
+
         frames.append(selected_data)
 
     if not frames:
         st.warning(
-            "Não existem dados suficientes para essa comparação."
+            "Não existem dados suficientes para essa combinação."
         )
         return
 
@@ -864,9 +1248,12 @@ def render_comparison(df, metric):
         y="value",
         color="player",
         markers=True,
-        custom_data=["games"],
+        custom_data=[
+            "games",
+            "total_games",
+        ],
         labels={
-            "age_year": "Idade do campeão",
+            "age_year": "Idade",
             "value": f"{metric} (%)",
             "player": "Campeão",
         },
@@ -877,7 +1264,8 @@ def render_comparison(df, metric):
             "Idade: %{x} anos<br>"
             "Campeão: %{fullData.name}<br>"
             f"{metric}: %{{y:.1f}}%<br>"
-            "Partidas: %{customdata[0]}"
+            "Partidas na abertura: %{customdata[0]}<br>"
+            "Partidas no período: %{customdata[1]}"
             "<extra></extra>"
         )
     )
@@ -886,9 +1274,15 @@ def render_comparison(df, metric):
         template="plotly_dark",
         height=550,
         hovermode="x unified",
-        xaxis_title="Idade do campeão (anos)",
+        xaxis_title="Idade do campeão",
         yaxis_title=f"{metric} (%)",
         legend_title="Campeão",
+        margin=dict(
+            l=20,
+            r=20,
+            t=35,
+            b=20,
+        ),
     )
 
     fig.update_xaxes(
@@ -907,10 +1301,10 @@ def render_comparison(df, metric):
 
     st.caption(
         "Cada linha representa um campeão. "
-        "Cada ponto representa um ano de vida."
+        "Cada ponto representa um ano completo de idade."
     )
 
-    st.markdown("**Dados da comparação**")
+    st.markdown("#### Dados detalhados")
 
     table = comparison.pivot(
         index="age_year",
@@ -933,13 +1327,13 @@ def main():
     st.title("Análise de Jogadores")
 
     st.caption(
-        "Repertório e desempenho dos 16 campeões mundiais, "
-        "analisados ano a ano."
+        "Explore os repertórios, resultados e evolução "
+        "dos 16 campeões mundiais de xadrez."
     )
 
     if not DATA_DIR.exists():
         st.error(
-            f"Diretório não encontrado: {DATA_DIR}"
+            f"Diretório de dados não encontrado: {DATA_DIR}"
         )
         st.stop()
 
@@ -958,192 +1352,112 @@ def main():
         st.stop()
 
     players = sorted(
-        df["player_name"].dropna().unique()
+        df["player_name"]
+        .dropna()
+        .unique()
     )
 
-    st.sidebar.header("Filtros")
+    st.divider()
 
-    selected_player = st.sidebar.selectbox(
-        "Campeão principal",
-        options=players,
-        index=(
-            players.index("Carlsen")
-            if "Carlsen" in players
-            else 0
-        ),
+    st.markdown("### Como deseja analisar os jogadores?")
+
+    mode = st.radio(
+        "Modo de análise",
+        options=[
+            "Análise individual",
+            "Comparar campeões",
+        ],
+        horizontal=True,
+        key="analysis_mode",
+        label_visibility="collapsed",
     )
 
-    player_df = df[
-        df["player_name"].str.casefold()
-        == selected_player.casefold()
-    ].copy()
+    st.divider()
 
-    valid_ages = player_df["age_year"].dropna()
+    st.markdown("### Configurações da análise")
+
+    col1, col2 = st.columns(
+        [1, 1],
+        gap="large",
+    )
+
+    with col1:
+        metric = st.selectbox(
+            "Métrica",
+            options=METRICS,
+            index=0,
+            key="global_metric",
+        )
+
+        st.caption(
+            METRIC_DESCRIPTIONS[metric]
+        )
+
+    with col2:
+        precisions = sorted(
+            df["date_precision"]
+            .dropna()
+            .unique()
+        )
+
+        selected_precisions = st.multiselect(
+            "Precisão das datas",
+            options=precisions,
+            default=precisions,
+            key="global_precisions",
+            help=(
+                "Datas anuais e mensais são aproximadas. "
+                "Datas diárias são exatas."
+            ),
+        )
+
+    valid_ages = df["age_year"].dropna()
+
+    age_range = None
 
     if not valid_ages.empty:
         min_age = int(valid_ages.min())
         max_age = int(valid_ages.max())
 
         if min_age < max_age:
-            age_range = st.sidebar.slider(
-                "Faixa etária",
+            age_range = st.slider(
+                "Faixa etária analisada",
                 min_value=min_age,
                 max_value=max_age,
                 value=(min_age, max_age),
                 step=1,
+                help=(
+                    "Define quais idades serão exibidas "
+                    "nos gráficos e nas estatísticas."
+                ),
             )
-
-            player_df = player_df[
-                player_df["age_year"].between(
-                    age_range[0],
-                    age_range[1],
-                )
-            ]
-
-    precisions = sorted(
-        player_df["date_precision"].dropna().unique()
-    )
-
-    selected_precisions = st.sidebar.multiselect(
-        "Precisão das datas",
-        options=precisions,
-        default=precisions,
-    )
-
-    if selected_precisions:
-        player_df = player_df[
-            player_df["date_precision"].isin(
-                selected_precisions
-            )
-        ]
-
-    metric = st.sidebar.radio(
-        "Métrica dos gráficos",
-        options=[
-            "Popularidade",
-            "Win Rate",
-            "Draw Rate",
-        ],
-        index=0,
-    )
-
-    st.sidebar.divider()
-
-    st.sidebar.caption(
-        f"Partidas: {format_number(len(player_df))}"
-    )
-
-    st.header(selected_player)
-
-    render_metrics(player_df)
 
     st.divider()
 
-    tabs = st.tabs([
-        "Repertório de brancas",
-        "Repertório de pretas",
-        "Comparação",
-        "Dados",
-    ])
-
-    with tabs[0]:
-        render_white_analysis(
-            player_df, metric
+    if mode == "Análise individual":
+        render_individual_analysis(
+            df,
+            players,
+            metric,
+            age_range,
+            selected_precisions,
         )
 
-    with tabs[1]:
-        render_black_analysis(
-            player_df, metric
-        )
-
-    with tabs[2]:
-        render_comparison(
-            df, metric
-        )
-
-    with tabs[3]:
-        st.subheader("Dados do campeão")
-
-        st.write(
-            f"Campeão: **{selected_player}**"
-        )
-
-        st.write(
-            f"Partidas filtradas: "
-            f"**{format_number(len(player_df))}**"
-        )
-
-        st.markdown("**Distribuição das cores**")
-
-        color_counts = (
-            player_df["player_color"]
-            .value_counts()
-            .rename_axis("Cor")
-            .reset_index(name="Partidas")
-        )
-
-        st.dataframe(
-            color_counts,
-            use_container_width=True,
-            hide_index=True,
-        )
-
-        st.markdown("**Precisão das datas**")
-
-        precision_counts = (
-            player_df["date_precision"]
-            .value_counts()
-            .rename_axis("Precisão")
-            .reset_index(name="Partidas")
-        )
-
-        st.dataframe(
-            precision_counts,
-            use_container_width=True,
-            hide_index=True,
-        )
-
-        st.markdown("**Resultados pela perspectiva do campeão**")
-
-        result_counts = (
-            player_df["player_result"]
-            .value_counts()
-            .rename_axis("Resultado")
-            .reset_index(name="Partidas")
-        )
-
-        st.dataframe(
-            result_counts,
-            use_container_width=True,
-            hide_index=True,
-        )
-
-        st.markdown("**Tabela completa**")
-
-        st.dataframe(
-            player_df,
-            use_container_width=True,
-            hide_index=True,
-        )
-
-        csv = player_df.to_csv(
-            index=False
-        ).encode("utf-8")
-
-        st.download_button(
-            "Exportar dados filtrados (CSV)",
-            data=csv,
-            file_name=(
-                f"{selected_player.lower()}_analysis.csv"
-            ),
-            mime="text/csv",
+    else:
+        render_comparison_analysis(
+            df,
+            players,
+            metric,
+            age_range,
+            selected_precisions,
         )
 
     st.divider()
 
     st.caption(
-        "Chess Opening Observatory | Fonte: PGN Mentor | "
-        "Análises por ano completo de idade."
+        "Chess Opening Observatory | "
+        "Fonte: PGN Mentor | "
+        "Análise de 16 campeões mundiais."
     )
 
 
