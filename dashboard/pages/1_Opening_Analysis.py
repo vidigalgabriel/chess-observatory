@@ -31,7 +31,7 @@ DEFAULT_VISIBLE_OPENINGS = 6
 MIN_GAMES_OPTIONS = [0, 10, 50, 100, 500, 1000, 5000, 10000]
 
 INK = "#E8EDF7"
-PAPER = "#090D16"
+PAPER = "#070B12"
 SLATE = "#65B5FF"
 MUTED = "#91A3BC"
 AMBER = "#F4BD61"
@@ -47,73 +47,76 @@ PLOT_CONFIG = {
     "modeBarButtonsToRemove": ["lasso2d", "select2d"],
 }
 
-st.set_page_config(
-    page_title="Análise de Aberturas | Chess Opening Observatory",
-    page_icon="♟",
-    layout="wide",
-    initial_sidebar_state="collapsed",
-)
-
 st.markdown(
     """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root { color-scheme: dark; }
-.stApp { background:#080D17; color:#EAF1FB; font-family:'DM Sans',sans-serif; }
+html, body, .stApp {
+    background:#070B12;
+    color:#EAF1FB;
+    font-family:'DM Sans',sans-serif;
+    overflow-x:hidden;
+}
 #MainMenu, footer { visibility:hidden; }
-header[data-testid="stHeader"] { background:rgba(8,13,23,.88); }
-.block-container { max-width:1780px; padding:1.1rem 1.7rem 2rem; }
+header[data-testid="stHeader"] {
+    background:rgba(7,11,18,.92);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid #1B2C42;
+}
+[data-testid="stSidebarCollapsedControl"] { display:none; }
+.block-container {
+    max-width:1720px;
+    padding:4.6rem 1.65rem 2.2rem;
+}
 h1,h2,h3,[data-testid="stMetricValue"] { font-family:'Space Grotesk',sans-serif; }
-section[data-testid="stSidebar"] { background:#0D1625; border-right:1px solid #23334A; }
-.app-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:.15rem 0 .9rem; }
-.app-kicker { color:#68B8FF; font-size:.72rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
-.app-heading h1 { color:#F1F6FD; font-size:clamp(1.35rem,2.3vw,2rem); margin:.18rem 0 0; letter-spacing:-.04em; }
-.app-period { color:#8FA4C0; font-size:.8rem; white-space:nowrap; }
-.filter-shell { background:#101B2B; border:1px solid #263B55; border-radius:16px; padding:.75rem .9rem .3rem; margin-bottom:.8rem; }
-.filter-heading { color:#78C3FF; font-family:'Space Grotesk',sans-serif; font-size:.78rem; font-weight:700; letter-spacing:.12em; margin:.1rem 0 .85rem; }
-.filter-divider { border-top:1px solid #293D56; margin:.9rem 0 .65rem; }
-.filter-note { color:#8FA4BF; font-size:.72rem; line-height:1.5; margin:.75rem .1rem .25rem; }
-.filter-shell [data-testid="stWidgetLabel"] p { color:#9FB3CD; font-size:.75rem; font-weight:600; }
-.filter-shell [data-testid="stSelectbox"], .filter-shell [data-testid="stMultiSelect"], .filter-shell [data-testid="stSelectSlider"] { margin-bottom:0; }
-[data-baseweb="select"] > div, [data-baseweb="input"] > div { background:#111E30; border-color:#314762; color:#EAF1FB; }
-[data-baseweb="popover"] { background:#142238; border:1px solid #36516F; }
-[data-baseweb="menu"] { background:#142238; }
-[role="option"] { background:#142238; color:#EAF1FB; }
-[role="option"]:hover, [aria-selected="true"][role="option"] { background:#24466B !important; color:#FFFFFF !important; }
-[data-baseweb="tag"] { background:#1C4268 !important; color:#EAF5FF !important; }
-.stButton button, div[data-testid="stDownloadButton"] button { border-radius:9px; border:1px solid #314B68; background:#172A40; color:#E4F0FF; font-weight:600; min-height:2.25rem; }
-.stButton button:hover, div[data-testid="stDownloadButton"] button:hover { border-color:#78C2FF; color:#FFFFFF; background:#24486D; }
-.stButton button:focus, [data-baseweb="select"]:focus-within { outline:2px solid #65B5FF !important; outline-offset:2px; }
-div[data-testid="stVerticalBlockBorderWrapper"] { background:#101B2B; border:1px solid #263B55; border-radius:16px; padding:.55rem .7rem .25rem; }
-div[data-testid="stPlotlyChart"] { background:#0E1827; border:1px solid #263B55; border-radius:16px; padding:5px 5px 0; }
-.explain-panel { height:100%; min-height:350px; background:linear-gradient(155deg,#102943,#0D1B2D 72%); border:1px solid #245078; border-left:3px solid #65B5FF; border-radius:16px; padding:1.25rem 1.2rem; }
-.explain-label { color:#70BEFF; font-size:.7rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; margin-bottom:.8rem; }
-.explain-title { color:#EAF5FF; font-family:'Space Grotesk',sans-serif; font-size:1.2rem; font-weight:700; line-height:1.25; margin-bottom:.75rem; }
-.explain-copy { color:#B8CBE0; font-size:.9rem; line-height:1.7; }
-.explain-copy strong { color:#78C4FF; }
-.explain-stat { border-top:1px solid #294762; margin-top:1.15rem; padding-top:.8rem; color:#A8BED7; font-size:.78rem; line-height:1.7; }
-.kpi-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:.8rem 0 1rem; }
-.kpi { background:#101B2B; border:1px solid #263B55; border-radius:13px; padding:13px 15px; min-width:0; }
-.kpi-label { color:#91A8C4; font-size:.73rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
-.kpi-value { color:#F0F6FF; font-family:'Space Grotesk',sans-serif; font-size:1.15rem; font-weight:700; line-height:1.3; margin:.35rem 0; overflow-wrap:anywhere; }
-.kpi-detail { color:#91A4BD; font-size:.78rem; line-height:1.45; }
-.panel-title { color:#EAF2FC; font-family:'Space Grotesk',sans-serif; font-size:1.12rem; font-weight:700; margin:.25rem 0 .25rem; }
-.panel-description { color:#91A4BD; font-size:.84rem; line-height:1.55; margin-bottom:.65rem; }
-.card { height:100%; background:#111D2D; border:1px solid #293D56; border-radius:14px; padding:1rem 1.1rem; }
-.card h3 { color:#EAF2FC; font-family:'Space Grotesk',sans-serif; font-size:1rem; margin:0 0 .5rem; }
-.card p { color:#A6B8CE; font-size:.86rem; line-height:1.6; margin:0; }
-div[data-testid="stTabs"] { margin-top:.75rem; }
-div[data-testid="stTabs"] button[role="tab"] { color:#8FA4BF; font-weight:600; font-size:.86rem; padding:.65rem .85rem; }
+.app-heading {
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:.5rem 1rem;
+    margin:0 0 1rem;
+}
+.app-kicker { color:#68B8FF; font-size:.72rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase; }
+.app-heading h1 { color:#F1F6FD; font-size:clamp(1.35rem,2.2vw,1.95rem); margin:.15rem 0 0; letter-spacing:-.03em; }
+.app-period { color:#8FA4C0; font-size:.78rem; font-weight:600; letter-spacing:.06em; }
+.filter-heading { color:#78C3FF; font-family:'Space Grotesk',sans-serif; font-size:.76rem; font-weight:700; letter-spacing:.12em; margin:.1rem 0 .8rem; }
+.filter-divider { border-top:1px solid #243850; margin:.85rem 0 .6rem; }
+.filter-note { color:#8FA4BF; font-size:.72rem; line-height:1.5; margin:.7rem .1rem .2rem; }
+[data-baseweb="select"] > div, [data-baseweb="input"] > div { background:#0F1B2C; border-color:#2C435E; color:#EAF1FB; }
+[data-baseweb="popover"], [data-baseweb="menu"] { background:#132136; border:1px solid #2F4B6B; }
+[role="option"] { background:#132136; color:#EAF1FB; }
+[role="option"]:hover, [aria-selected="true"][role="option"] { background:#234468 !important; color:#FFFFFF !important; }
+[data-baseweb="tag"] { background:#1A3F64 !important; color:#EAF5FF !important; }
+.stButton button, div[data-testid="stDownloadButton"] button { border-radius:9px; border:1px solid #2E4865; background:#14253A; color:#E4F0FF; font-weight:600; min-height:2.25rem; }
+.stButton button:hover, div[data-testid="stDownloadButton"] button:hover { border-color:#78C2FF; color:#FFFFFF; background:#204163; }
+div[data-testid="stVerticalBlockBorderWrapper"] { background:#0E1624; border:1px solid #1F324A; border-radius:16px; padding:.6rem .75rem .3rem; }
+div[data-testid="stPlotlyChart"] { background:#0A111C; border:1px solid #1C2D43; border-radius:16px; padding:5px 5px 0; }
+.explain-panel { height:100%; background:linear-gradient(155deg,#10263E,#0B1625 75%); border:1px solid #234B72; border-left:3px solid #65B5FF; border-radius:16px; padding:1.2rem; }
+.explain-label { color:#70BEFF; font-size:.7rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; margin-bottom:.75rem; }
+.explain-title { color:#EAF5FF; font-family:'Space Grotesk',sans-serif; font-size:1.15rem; font-weight:700; line-height:1.25; margin-bottom:.65rem; }
+.explain-copy { color:#B8CBE0; font-size:.88rem; line-height:1.65; }
+.explain-stat { border-top:1px solid #26435E; margin-top:1rem; padding-top:.75rem; color:#A8BED7; font-size:.78rem; line-height:1.65; }
+.kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin:.8rem 0 1rem; }
+.kpi { background:#0E1624; border:1px solid #1F324A; border-radius:13px; padding:12px 14px; min-width:0; }
+.kpi-label { color:#91A8C4; font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+.kpi-value { color:#F0F6FF; font-family:'Space Grotesk',sans-serif; font-size:1.12rem; font-weight:700; line-height:1.3; margin:.3rem 0; overflow-wrap:anywhere; }
+.kpi-detail { color:#91A4BD; font-size:.77rem; line-height:1.45; }
+.panel-title { color:#EAF2FC; font-family:'Space Grotesk',sans-serif; font-size:1.1rem; font-weight:700; margin:.2rem 0 .25rem; }
+.panel-description { color:#91A4BD; font-size:.83rem; line-height:1.55; margin-bottom:.65rem; }
+.card { height:100%; background:#0E1624; border:1px solid #1F324A; border-radius:14px; padding:1rem 1.1rem; }
+.card h3 { color:#EAF2FC; font-family:'Space Grotesk',sans-serif; font-size:.98rem; margin:0 0 .45rem; }
+.card p { color:#A6B8CE; font-size:.85rem; line-height:1.6; margin:0; }
+div[data-testid="stTabs"] button[role="tab"] { color:#8FA4BF; font-weight:600; font-size:.85rem; padding:.6rem .8rem; }
 div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] { color:#79C3FF; border-bottom-color:#65B5FF; }
-div[data-testid="stDataFrame"] { border:1px solid #263B55; border-radius:12px; overflow:hidden; }
-[data-testid="stMetric"] { background:#111D2D; border:1px solid #293D56; border-radius:12px; padding:10px 12px; }
+div[data-testid="stDataFrame"] { border:1px solid #1F324A; border-radius:12px; overflow:hidden; }
+[data-testid="stMetric"] { background:#0E1624; border:1px solid #1F324A; border-radius:12px; padding:10px 12px; }
 [data-testid="stMetricLabel"] { color:#91A8C4; }
 [data-testid="stMetricValue"] { color:#F1F6FD; }
 .stRadio label, .stCheckbox label { color:#DDE9F7 !important; }
-.stAlert { border-radius:12px; }
-hr { border-color:#263B55; }
-@media(max-width:1050px) { .block-container { padding-left:1rem; padding-right:1rem; } .explain-panel { min-height:0; } .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media(max-width:640px) { .block-container { padding:.8rem .7rem 1.5rem; } .app-heading { align-items:flex-start; flex-direction:column; gap:.2rem; } .kpi-grid { grid-template-columns:1fr 1fr; } }
+hr { border-color:#1B2C42; }
+@media(max-width:768px) { .block-container { padding:4.3rem 1rem 2rem; } }
 </style>
     """,
     unsafe_allow_html=True,
@@ -258,8 +261,8 @@ def base_layout(height):
         height=height,
         separators=",.",
         margin=dict(l=42, r=22, t=38, b=42),
-        plot_bgcolor="#101927",
-        paper_bgcolor="#101927",
+        plot_bgcolor="#0A111C",
+        paper_bgcolor="#0A111C",
         font=dict(family=FONT_STACK, size=13, color=INK),
         hoverlabel=dict(
             bgcolor="#172A40",
@@ -452,7 +455,7 @@ def line_chart(plot_df, categories, decades, labels, column, short, smooth):
                 marker=dict(
                     size=8,
                     color=COLOR_MAP[category],
-                    line=dict(width=1.5, color="#101927"),
+                    line=dict(width=1.5, color="#0A111C"),
                 ),
                 customdata=series["games"].fillna(0).tolist(),
                 hovertemplate=(
@@ -677,7 +680,7 @@ def bubble_chart(frame):
                 sizemin=9,
                 color=[COLOR_MAP[c] for c in data["category"]],
                 opacity=0.88,
-                line=dict(width=1.5, color="#101927"),
+                line=dict(width=1.5, color="#0A111C"),
             ),
             customdata=data[["category", "games"]].values.tolist(),
             hovertemplate=(
@@ -944,19 +947,18 @@ with filter_col:
         st.caption("Atalhos de variantes")
         quick_cols = st.columns(3)
         with quick_cols[0]:
-            st.button("Top 5", on_click=set_openings, args=(openings_key, opening_options[:5]), width="stretch", key="quick_top5")
+            st.button("Top 5", on_click=set_openings, args=(openings_key, opening_options[:5]), use_container_width=True, key="quick_top5")
         with quick_cols[1]:
-            st.button("Top 10", on_click=set_openings, args=(openings_key, opening_options[:10]), width="stretch", key="quick_top10")
+            st.button("Top 10", on_click=set_openings, args=(openings_key, opening_options[:10]), use_container_width=True, key="quick_top10")
         with quick_cols[2]:
-            st.button("Todas", on_click=set_openings, args=(openings_key, opening_options), width="stretch", key="quick_all")
-        st.button("Limpar filtros", on_click=reset_filters, width="stretch", key="reset_filters")
+            st.button("Todas", on_click=set_openings, args=(openings_key, opening_options), use_container_width=True, key="quick_all")
+        st.button("Limpar filtros", on_click=reset_filters, use_container_width=True, key="reset_filters")
         st.markdown(
             "<div class='filter-note'>Os valores são agregados por década e variante. O mínimo de partidas oculta amostras pequenas.</div>",
             unsafe_allow_html=True,
         )
 
 with analysis_col:
-
     metric_column = METRICS[selected_metric]["column"]
     metric_short = METRICS[selected_metric]["short"]
     metric_description = METRICS[selected_metric]["description"]
@@ -1030,13 +1032,13 @@ with analysis_col:
                 if len(decades) < 2:
                     st.info("Selecione ao menos duas décadas para ver a evolução da participação.")
                 else:
-                    st.plotly_chart(area_chart(period_df, ordered_categories, decades, decade_labels, min_games), width="stretch", config=PLOT_CONFIG)
+                    st.plotly_chart(area_chart(period_df, ordered_categories, decades, decade_labels, min_games), use_container_width=True, config=PLOT_CONFIG)
             elif not has_values:
                 st.info("Nenhuma década atinge o mínimo de partidas escolhido. Reduza o mínimo nos filtros acima.")
             elif chart_view == "Linhas":
-                st.plotly_chart(line_chart(plot_df, ordered_categories, decades, decade_labels, metric_column, metric_short, smooth), width="stretch", config=PLOT_CONFIG)
+                st.plotly_chart(line_chart(plot_df, ordered_categories, decades, decade_labels, metric_column, metric_short, smooth), use_container_width=True, config=PLOT_CONFIG)
             else:
-                st.plotly_chart(heatmap_chart(plot_df, ordered_categories, decades, decade_labels, metric_column, metric_short), width="stretch", config=PLOT_CONFIG)
+                st.plotly_chart(heatmap_chart(plot_df, ordered_categories, decades, decade_labels, metric_column, metric_short), use_container_width=True, config=PLOT_CONFIG)
         with info_col:
             st.markdown(
                 '<div class="explain-panel">'
@@ -1092,7 +1094,7 @@ with analysis_col:
             if focus_plot[metric_column].notna().any():
                 st.plotly_chart(
                     ranking_chart(focus_plot, metric_column, metric_short),
-                    width="stretch",
+                    use_container_width=True,
                     config=PLOT_CONFIG,
                 )
             else:
@@ -1109,7 +1111,7 @@ with analysis_col:
             else:
                 st.plotly_chart(
                     bubble_chart(bubble_source),
-                    width="stretch",
+                    use_container_width=True,
                     config=PLOT_CONFIG,
                 )
 
@@ -1123,7 +1125,7 @@ with analysis_col:
         else:
             st.plotly_chart(
                 results_bar_chart(results_all),
-                width="stretch",
+                use_container_width=True,
                 config=PLOT_CONFIG,
             )
 
@@ -1149,7 +1151,7 @@ with analysis_col:
             else:
                 st.plotly_chart(
                     results_timeline_chart(variant_df, decade_labels),
-                    width="stretch",
+                    use_container_width=True,
                     config=PLOT_CONFIG,
                 )
 
@@ -1183,7 +1185,7 @@ with analysis_col:
         ]
         st.dataframe(
             summary,
-            width="stretch",
+            use_container_width=True,
             hide_index=True,
             column_config={
                 "Partidas": st.column_config.NumberColumn(format="%d"),
@@ -1219,7 +1221,7 @@ with analysis_col:
         )
         st.dataframe(
             display_df,
-            width="stretch",
+            use_container_width=True,
             hide_index=True,
             column_config={
                 "Década": st.column_config.NumberColumn(format="%d"),

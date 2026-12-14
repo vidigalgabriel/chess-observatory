@@ -21,46 +21,195 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-BG = "#080D17"
-PANEL = "#101B2B"
-BORDER = "#263B55"
-BLUE = "#65B5FF"
 TEXT = "#EAF1FB"
-MUTED = "#91A4BD"
+MUTED = "#92A6C0"
 FONT = "DM Sans, Arial, sans-serif"
+
+PLOT_CFG = {
+    "displaylogo": False,
+    "responsive": True,
+    "modeBarButtonsToRemove": ["lasso2d", "select2d"],
+}
 
 st.markdown(
     """
     <style>
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
     :root { color-scheme: dark; }
-    .stApp { background:#080D17; color:#EAF1FB; font-family:'DM Sans',sans-serif; }
+    html, body, .stApp {
+        background:#070B12;
+        color:#EAF1FB;
+        font-family:'DM Sans',sans-serif;
+        overflow-x:hidden;
+    }
     #MainMenu, footer { visibility:hidden; }
     header[data-testid="stHeader"] {
-        background:rgba(8,13,23,.94);
-        border-bottom:1px solid #1E3148;
+        background:rgba(7,11,18,.92);
+        backdrop-filter:blur(10px);
+        border-bottom:1px solid #1B2C42;
     }
     [data-testid="stSidebarCollapsedControl"] { display:none; }
-    .block-container { max-width:1500px; padding:1.35rem 2rem 3rem; }
+    .block-container {
+        max-width:1440px;
+        padding:4.6rem 1.75rem 3rem;
+    }
     h1,h2,h3 { font-family:'Space Grotesk',sans-serif; }
-    .hero { padding:2.1rem 2.2rem; border:1px solid #294968; border-radius:22px;
-            background:radial-gradient(circle at 85% 15%,rgba(65,143,205,.22),transparent 34%),
-                       linear-gradient(125deg,#10243A,#0D1726 72%); }
-    .eyebrow { color:#78C3FF; font-size:.72rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
-    .hero h1 { color:#F2F7FF; font-size:clamp(2rem,4vw,3.25rem); letter-spacing:-.05em; line-height:1.08; margin:.65rem 0 .9rem; }
-    .hero-copy { color:#B7C9DE; font-size:1.02rem; line-height:1.75; max-width:850px; }
-    .section-kicker { color:#78C3FF; font-size:.72rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase; }
-    .section-title { color:#EEF5FF; font-family:'Space Grotesk',sans-serif; font-size:1.45rem; font-weight:700; margin:.25rem 0 .45rem; }
-    .section-copy { color:#9FB2C9; line-height:1.7; }
-    .info-card { height:100%; background:#101B2B; border:1px solid #263B55; border-radius:16px; padding:1.15rem 1.2rem; }
-    .info-card h3 { color:#EAF2FC; font-size:1.03rem; margin:0 0 .55rem; }
-    .info-card p { color:#A6B8CE; font-size:.88rem; line-height:1.65; margin:0; }
-    .stat-card { background:#101B2B; border:1px solid #263B55; border-radius:14px; padding:1rem 1.1rem; }
-    .stat-label { color:#91A8C4; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
-    .stat-value { color:#F0F6FF; font-family:'Space Grotesk',sans-serif; font-size:1.45rem; font-weight:700; margin-top:.3rem; }
-    div[data-testid="stPlotlyChart"] { background:#0E1827; border:1px solid #263B55; border-radius:16px; padding:5px; }
-    .stButton button { border-radius:10px; min-height:2.8rem; font-weight:700; }
-    hr { border-color:#263B55; }
+    .hero {
+        padding:clamp(1.4rem,3vw,2.3rem);
+        border:1px solid #24405E;
+        border-radius:20px;
+        background:
+            radial-gradient(circle at 88% 15%,rgba(101,181,255,.18),transparent 36%),
+            linear-gradient(130deg,#0F2136,#0B1422 72%);
+    }
+    .eyebrow {
+        color:#78C3FF;
+        font-size:.72rem;
+        font-weight:700;
+        letter-spacing:.15em;
+        text-transform:uppercase;
+    }
+    .hero h1 {
+        color:#F3F8FF;
+        font-size:clamp(1.75rem,3.6vw,3rem);
+        letter-spacing:-.04em;
+        line-height:1.1;
+        margin:.6rem 0 .8rem;
+    }
+    .hero-copy {
+        color:#B6C8DF;
+        font-size:clamp(.92rem,1.2vw,1.02rem);
+        line-height:1.7;
+        max-width:780px;
+    }
+    .stats-row {
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+        gap:14px;
+        margin:1.1rem 0 1.6rem;
+    }
+    .stat-card {
+        background:#0E1624;
+        border:1px solid #1F324A;
+        border-radius:14px;
+        padding:1rem 1.15rem;
+    }
+    .stat-label {
+        color:#8FA4C0;
+        font-size:.72rem;
+        font-weight:700;
+        letter-spacing:.08em;
+        text-transform:uppercase;
+    }
+    .stat-value {
+        color:#F2F7FF;
+        font-family:'Space Grotesk',sans-serif;
+        font-size:clamp(1.25rem,1.8vw,1.55rem);
+        font-weight:700;
+        margin-top:.25rem;
+    }
+    .stat-sub {
+        color:#8FA4C0;
+        font-size:.8rem;
+        margin-top:.2rem;
+    }
+    .section-kicker {
+        color:#78C3FF;
+        font-size:.72rem;
+        font-weight:700;
+        letter-spacing:.13em;
+        text-transform:uppercase;
+    }
+    .section-title {
+        color:#EEF5FF;
+        font-family:'Space Grotesk',sans-serif;
+        font-size:clamp(1.25rem,2vw,1.55rem);
+        font-weight:700;
+        margin:.2rem 0 .35rem;
+    }
+    .section-copy {
+        color:#9AB0C9;
+        font-size:.92rem;
+        line-height:1.65;
+        margin-bottom:.9rem;
+    }
+    .nav-card {
+        background:#0E1624;
+        border:1px solid #1F324A;
+        border-radius:16px 16px 0 0;
+        border-bottom:none;
+        padding:1.15rem 1.25rem .8rem;
+    }
+    .nav-card h3 {
+        color:#EEF5FF;
+        font-size:1.05rem;
+        margin:0 0 .45rem;
+    }
+    .nav-card p {
+        color:#A2B6CE;
+        font-size:.88rem;
+        line-height:1.6;
+        margin:0;
+    }
+    .chart-card {
+        background:#0E1624;
+        border:1px solid #1F324A;
+        border-radius:16px;
+        padding:1rem 1.05rem .85rem;
+    }
+    .chart-title {
+        color:#EEF5FF;
+        font-family:'Space Grotesk',sans-serif;
+        font-size:1.02rem;
+        font-weight:700;
+        margin:0 0 .2rem;
+    }
+    .chart-sub {
+        color:#8EA3BE;
+        font-size:.8rem;
+        margin-bottom:.65rem;
+    }
+    .info-card {
+        height:100%;
+        background:#0E1624;
+        border:1px solid #1F324A;
+        border-radius:14px;
+        padding:1.05rem 1.15rem;
+    }
+    .info-card h3 {
+        color:#EEF5FF;
+        font-size:.98rem;
+        margin:0 0 .45rem;
+    }
+    .info-card p {
+        color:#A2B6CE;
+        font-size:.86rem;
+        line-height:1.6;
+        margin:0;
+    }
+    div[data-testid="stPlotlyChart"] {
+        background:#0A111C;
+        border:1px solid #1C2D43;
+        border-radius:12px;
+        padding:4px;
+    }
+    div[data-testid="stPageLink"] a {
+        border-radius:0 0 14px 14px;
+        border:1px solid #294566;
+        background:#132338;
+        color:#E8F3FF;
+        font-weight:600;
+        padding:.6rem 1rem;
+    }
+    div[data-testid="stPageLink"] a:hover {
+        border-color:#78C3FF;
+        background:#1B3350;
+        color:#FFFFFF;
+    }
+    hr { border-color:#1B2C42; margin:1.75rem 0; }
+    @media(max-width:768px) {
+        .block-container { padding:4.3rem 1rem 2.2rem; }
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -74,10 +223,6 @@ def load_data(path, modified):
         return con.execute("SELECT * FROM read_parquet(?)", [path]).df()
     finally:
         con.close()
-
-
-def format_int(value):
-    return f"{int(round(value)):,}".replace(",", ".")
 
 
 def render_e4_vs_d4_chart(frame):
@@ -111,8 +256,8 @@ def render_e4_vs_d4_chart(frame):
                 y=series["popularity"],
                 name=move,
                 mode="lines+markers",
-                line=dict(color=palette[move], width=3),
-                marker=dict(size=7),
+                line=dict(color=palette[move], width=2.8),
+                marker=dict(size=6),
                 customdata=series["games"].fillna(0),
                 hovertemplate=(
                     "<b>%{fullData.name}</b><br>"
@@ -125,13 +270,13 @@ def render_e4_vs_d4_chart(frame):
 
     fig.update_layout(
         template="plotly_dark",
-        height=350,
+        height=330,
         hovermode="x unified",
-        plot_bgcolor="#101927",
-        paper_bgcolor="#101927",
-        font=dict(family=FONT, color=TEXT),
-        margin=dict(l=25, r=20, t=25, b=25),
-        legend=dict(orientation="h", y=1.14, x=0),
+        plot_bgcolor="#0A111C",
+        paper_bgcolor="#0A111C",
+        font=dict(family=FONT, size=12, color=TEXT),
+        margin=dict(l=20, r=16, t=28, b=24),
+        legend=dict(orientation="h", y=1.14, x=0, bgcolor="rgba(0,0,0,0)"),
         xaxis=dict(title="Década", showgrid=False, type="category"),
         yaxis=dict(
             title="Popularidade (%)",
@@ -140,7 +285,7 @@ def render_e4_vs_d4_chart(frame):
             gridcolor="rgba(143,163,190,.14)",
         ),
     )
-    st.plotly_chart(fig, use_container_width=True, config={"displaylogo": False})
+    st.plotly_chart(fig, use_container_width=True, config=PLOT_CFG)
 
 
 def render_games_by_decade_chart(frame):
@@ -167,20 +312,17 @@ def render_games_by_decade_chart(frame):
             x=[f"{int(value)}s" for value in by_decade["decade"]],
             y=by_decade["games"],
             marker=dict(color="#42C99A", line=dict(width=0)),
-            hovertemplate=(
-                "Década: %{x}<br>"
-                "Partidas: %{y:,.0f}<extra></extra>"
-            ),
+            hovertemplate="Década: %{x}<br>Partidas: %{y:,.0f}<extra></extra>",
         )
     )
 
     fig.update_layout(
         template="plotly_dark",
-        height=350,
-        plot_bgcolor="#101927",
-        paper_bgcolor="#101927",
-        font=dict(family=FONT, color=TEXT),
-        margin=dict(l=25, r=20, t=25, b=25),
+        height=330,
+        plot_bgcolor="#0A111C",
+        paper_bgcolor="#0A111C",
+        font=dict(family=FONT, size=12, color=TEXT),
+        margin=dict(l=20, r=16, t=28, b=24),
         xaxis=dict(title="Década", showgrid=False, type="category"),
         yaxis=dict(
             title="Partidas",
@@ -188,7 +330,7 @@ def render_games_by_decade_chart(frame):
             gridcolor="rgba(143,163,190,.14)",
         ),
     )
-    st.plotly_chart(fig, use_container_width=True, config={"displaylogo": False})
+    st.plotly_chart(fig, use_container_width=True, config=PLOT_CFG)
 
 
 def render_home():
@@ -203,25 +345,28 @@ def render_home():
                 de mais de um século de xadrez competitivo.
             </div>
         </section>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-label">Perspectiva histórica</div>
+                <div class="stat-value">1850–2026</div>
+                <div class="stat-sub">Partidas agrupadas por década</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Análise de aberturas</div>
+                <div class="stat-value">10 estudos</div>
+                <div class="stat-sub">Primeiros lances, defesas e variantes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Análise de jogadores</div>
+                <div class="stat-value">16 campeões</div>
+                <div class="stat-sub">Repertório e desempenho por idade</div>
+            </div>
+        </div>
         """,
         unsafe_allow_html=True,
     )
 
-    st.markdown("")
-    metric_cols = st.columns(3)
-    for col, label, value, detail in [
-        (metric_cols[0], "Perspectiva histórica", "1850–2026", "Partidas agrupadas por década"),
-        (metric_cols[1], "Análise de aberturas", "10 estudos", "Primeiros lances, defesas e variantes"),
-        (metric_cols[2], "Análise de jogadores", "16 campeões", "Repertório e desempenho por idade"),
-    ]:
-        with col:
-            st.markdown(
-                f'<div class="stat-card"><div class="stat-label">{label}</div>'
-                f'<div class="stat-value">{value}</div><div style="color:{MUTED};font-size:.8rem;margin-top:.25rem">{detail}</div></div>',
-                unsafe_allow_html=True,
-            )
-
-    st.markdown("")
     st.markdown('<div class="section-kicker">Explore o observatório</div>', unsafe_allow_html=True)
     st.markdown('<div class="section-title">Duas formas de investigar a história</div>', unsafe_allow_html=True)
     st.markdown(
@@ -232,7 +377,7 @@ def render_home():
     nav1, nav2 = st.columns(2, gap="large")
     with nav1:
         st.markdown(
-            '<div class="info-card"><h3>01 · Análise de aberturas</h3>'
+            '<div class="nav-card"><h3>01 · Análise de aberturas</h3>'
             '<p>Compare a popularidade das primeiras jogadas, as respostas a 1.e4 e 1.d4, '
             'variantes específicas, desempenho das brancas e taxa de empates em diferentes décadas.</p></div>',
             unsafe_allow_html=True,
@@ -245,7 +390,7 @@ def render_home():
         )
     with nav2:
         st.markdown(
-            '<div class="info-card"><h3>02 · Análise de jogadores</h3>'
+            '<div class="nav-card"><h3>02 · Análise de jogadores</h3>'
             '<p>Explore as escolhas de cada campeão por idade, separando repertório de brancas '
             'e de pretas, compare jogadores e acompanhe métricas ano a ano.</p></div>',
             unsafe_allow_html=True,
@@ -268,13 +413,13 @@ def render_home():
             if required.issubset(raw.columns):
                 g1, g2 = st.columns(2, gap="large")
                 with g1:
-                    st.markdown('<div class="panel-title" style="font-size:1.05rem;font-weight:700;margin-bottom:.2rem">1.e4 ou 1.d4 ao longo do tempo?</div>', unsafe_allow_html=True)
-                    st.caption("Participação histórica de 1.e4 e 1.d4 na análise de primeiros lances.")
+                    st.markdown('<div class="chart-card"><div class="chart-title">1.e4 ou 1.d4 ao longo do tempo?</div><div class="chart-sub">Participação histórica de 1.e4 e 1.d4 na análise de primeiros lances.</div>', unsafe_allow_html=True)
                     render_e4_vs_d4_chart(raw)
+                    st.markdown("</div>", unsafe_allow_html=True)
                 with g2:
-                    st.markdown('<div class="panel-title" style="font-size:1.05rem;font-weight:700;margin-bottom:.2rem">Quantidade de partidas por década</div>', unsafe_allow_html=True)
-                    st.caption("Volume de partidas classificadas em cada década na base agregada.")
+                    st.markdown('<div class="chart-card"><div class="chart-title">Quantidade de partidas por década</div><div class="chart-sub">Volume de partidas classificadas em cada década na base agregada.</div>', unsafe_allow_html=True)
                     render_games_by_decade_chart(raw)
+                    st.markdown("</div>", unsafe_allow_html=True)
             else:
                 st.info("A base agregada não contém todas as colunas necessárias para os gráficos.")
         except Exception as error:
